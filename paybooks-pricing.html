@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll Pricing | Paybooks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Tokens reconciled against the actual Figma dev-mode CSS export (source of truth) —
+       the abstract Design Style Guide v1.0 roles are kept where they matched, and
+       corrected/renamed here where the real component instances differed. */
+    /* Primary */
+    --color-brand-primary:#68A224;
+    --color-stat-highlight:#3A7D0A;   /* dedicated stat-number green — distinct from brand-primary */
+    /* Call to action */
+    --color-brand-cta:#FF7300;
+    /* Text */
+    --color-text-primary:#333333;    /* Text Body */
+    --color-text-dark:#1A1A1A;       /* Text Dark — headings/plan names on light surfaces, nav bg */
+    --color-text-white:#FFFFFF;
+    --color-text-link:#4995DE;
+    --color-text-mid:#555555;        /* Text Mid — secondary descriptive copy (stat labels, FAQ prompt) */
+    --color-text-muted:#777777;      /* Text Muted — captions/placeholders (Add-On pill) */
+    --color-text-subtle:#C2C3BD;
+    --color-footer-muted:#AEAEAE;    /* footer/certification "Text Stats subtle" */
+    --color-copyright:#7C7C7C;       /* footer legal row */
+    --color-faq-question:#092315;    /* FAQ accordion question text */
+    --color-hero-subtext:#D7F3B7;    /* hero subheadline tint */
+    --color-input-bg:#E0E4E6;        /* nav link/pill text+border ("Input BG") */
+    /* Surfaces */
+    --color-bg-default:#FFFFFF;
+    --color-bg-surface:#F3F6F7;
+    --color-bg-surface-alt:#F4F4F1;  /* social-proof / stats section surface */
+    --color-bg-footer:#0F1D09;       /* footer background (was mis-mapped to "Deep Brown") */
+    /* Borders */
+    --color-border-default:#E4E4E2;
+    --color-border-input:#C2C3BD;
+    /* Secondary — Other (product palette, 02. Colour) */
+    --color-neutral-mid:#C2C3BD;
+    /* Tertiary — State / Action */
+    --color-state-info:#0075FF;
+    --color-state-success:#15BD94;
+    --color-state-progress:#16A9DF;
+    --color-state-error:#EF4242;
+    /* Utility: neutral fill for un-placed graphical assets (not a palette colour) */
+    --asset-bg:#E4E4E2;
+  }
+
+  *{box-sizing:border-box;}
+  /* Global keyboard-focus indicator — dark orange accent (brand CTA) instead of the
+     browser's default blue, for every element that doesn't already define its own
+     focus treatment. Scoped to :focus-visible so mouse/touch clicks stay unaffected. */
+  :focus-visible{
+    outline:2px solid var(--color-brand-cta);
+    outline-offset:2px;
+  }
+  body{
+    margin:0;
+    font-family:'Roboto', sans-serif;
+    color:var(--color-text-primary);
+    background:var(--color-bg-default);
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;margin:0;padding:0;}
+  .asset-placeholder{
+    background:var(--asset-bg);
+    border-radius:6px;
+    flex-shrink:0;
+  }
+  .wrap{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  /* Button component (ported from Figma: Size=Small/Medium/Large, State=Default/Hover/Focus/Pressed/Disabled) */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Roboto',sans-serif;
+    font-weight:500;
+    cursor:pointer;
+    border:2px solid transparent;
+    text-align:center;
+    text-decoration:none;
+    transition:background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+  }
+  /* Size=Small: padding 8/16, radius 6, font 14/20 */
+  .btn-sm{
+    padding:8px 16px;
+    border-radius:6px;
+    font-size:14px;
+    line-height:20px;
+  }
+  /* Size=Medium: padding 12/24, radius 8, font 16/24 */
+  .btn-md{
+    padding:12px 24px;
+    border-radius:8px;
+    font-size:16px;
+    line-height:24px;
+  }
+  /* Size=Large: padding 16/32, radius 10, font 18/24 */
+  .btn-lg{
+    padding:16px 32px;
+    border-radius:10px;
+    font-size:18px;
+    line-height:24px;
+  }
+
+  /* Solid CTA — "orange appears once per viewport" (Style Guide 04. Tokens in use).
+     This is the single primary action: State=Default/Hover/Focus/Pressed/Disabled */
+  .btn-solid-orange{
+    background:var(--color-brand-cta);
+    color:var(--color-text-white);
+    border-color:transparent;
+  }
+  .btn-solid-orange:hover{
+    background:#E66600;
+  }
+  .btn-solid-orange:focus-visible{
+    background:var(--color-brand-cta);
+    outline:2px solid var(--color-brand-cta);
+    outline-offset:2px;
+  }
+  .btn-solid-orange:active{
+    background:#CC5900;
+  }
+  .btn-solid-orange.is-disabled,
+  .btn-solid-orange:disabled{
+    background:#D9D9D9;
+    opacity:.7;
+    color:#999999;
+    cursor:not-allowed;
+    pointer-events:none;
+  }
+
+  /* Outline variant: same interaction states, brand-consistent colors (not in the pasted spec, kept analogous) */
+  .btn-outline-orange{
+    background:transparent;
+    border-color:var(--color-brand-cta);
+    color:var(--color-brand-cta);
+  }
+  .btn-outline-orange:hover{
+    background:#FFF3EA;
+    border-color:#E66600;
+    color:#E66600;
+  }
+  .btn-outline-orange:focus-visible{
+    outline:2px solid var(--color-brand-cta);
+    outline-offset:2px;
+  }
+  .btn-outline-orange:active{
+    background:#FFE8D6;
+    border-color:#CC5900;
+    color:#CC5900;
+  }
+  .btn-outline-orange.is-disabled,
+  .btn-outline-orange:disabled{
+    background:transparent;
+    border-color:#D9D9D9;
+    color:#999999;
+    opacity:.7;
+    cursor:not-allowed;
+    pointer-events:none;
+  }
+
+  /* Secondary/Primary-md-CTA — the price-grid header's own button component
+     (distinct from "Button": fixed 40px height, small-caps label). */
+  .btn-cta-sm{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    /* width:100% + max-width (not a flat width:241.33px) so it still caps at the
+       spec's size on typical/wide columns, centered via align-self, but can keep
+       shrinking below that on narrow desktop widths (1024-1100px) instead of
+       forcing the column to overflow again. */
+    width:100%;
+    max-width:241.33px;
+    align-self:center;
+    height:40px;
+    padding:0 20px;
+    border-radius:6px;
+    font-family:'Roboto',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    line-height:21px;
+    letter-spacing:.14px;
+    text-transform:uppercase;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+  }
+  .btn-cta-sm-outline{
+    background:transparent;
+    border-color:var(--color-brand-cta);
+    color:var(--color-brand-cta);
+  }
+  .btn-cta-sm-outline:hover{
+    background:#FFF3EA;
+    border-color:#E66600;
+    color:#E66600;
+  }
+  .btn-cta-sm-outline:focus-visible{
+    outline:2px solid var(--color-brand-cta);
+    outline-offset:2px;
+  }
+  .btn-cta-sm-outline:active{
+    background:#FFE8D6;
+    border-color:#CC5900;
+    color:#CC5900;
+  }
+  .btn-cta-sm-outline.is-disabled,
+  .btn-cta-sm-outline:disabled{
+    border-color:#D9D9D9;
+    color:#999999;
+    opacity:.7;
+    cursor:not-allowed;
+    pointer-events:none;
+  }
+  .btn-cta-sm-solid{
+    background:var(--color-brand-cta);
+    color:var(--color-text-white);
+  }
+  .btn-cta-sm-solid:hover{
+    background:#E66600;
+  }
+  .btn-cta-sm-solid:focus-visible{
+    outline:2px solid var(--color-brand-cta);
+    outline-offset:2px;
+  }
+  .btn-cta-sm-solid:active{
+    background:#CC5900;
+  }
+  .btn-cta-sm-solid.is-disabled,
+  .btn-cta-sm-solid:disabled{
+    background:#D9D9D9;
+    color:#999999;
+    opacity:.7;
+    cursor:not-allowed;
+    pointer-events:none;
+  }
+
+  /* ---------- NAV (ported from index.legacy.html) ---------- */
+  /* Floating dark pill nav (desktop) + collapsible hamburger nav (mobile) */
+  /* --- Nav scroll interaction (all breakpoints: mobile, tablet, desktop) ---
+     Default: the nav is FIXED and pinned to the top while scrolling (24px float,
+     matching its original resting position). When the feature-comparison chart is
+     reached, JS adds .is-bottom and the nav slides down to dock at the bottom of the
+     viewport, staying there through the rest of the page (incl. the footer). */
+  .site-header{
+    position:fixed;
+    top:0;
+    left:0; right:0;
+    z-index:50;
+    transform:translateY(24px);              /* same 24px float, measured from a top:0 anchor */
+    transition:transform .35s cubic-bezier(.4,0,.2,1);
+    will-change:transform;
+  }
+  /* Docked at the bottom: 100% = the header's own height, so the pill's bottom edge
+     lands 24px above the viewport bottom (dvh tracks the real mobile viewport). */
+  .site-header.is-bottom{
+    transform:translateY(calc(100dvh - 100% - 24px));
+  }
+  /* While bottom-docked, the Solutions mega-dropdown opens UPWARD so it stays on-screen
+     (mirrors the normal downward open, just flipped: sits above the pill, corners flipped). */
+  .site-header.is-bottom .nav-dropdown{
+    top:auto;
+    bottom:calc(100% - 2px);
+    border-radius:24px 24px 0 0;
+    transform:translateY(8px);
+  }
+  .site-header.is-bottom .nav-shell.nav-open .nav-dropdown{ transform:translateY(0); }
+  .site-header.is-bottom .nav-shell.nav-open .nav-desktop{ border-radius:0 0 24px 24px; }
+  .container{ width:100%; max-width:1200px; margin-inline:auto; padding-inline:24px; }
+
+  /* Desktop nav: fixed-width dark pill, centered, non-sticky (absolute) */
+  .nav-shell{ position:relative; width:759px; max-width:calc(100% - 16px); margin-inline:auto; }
+  .nav-desktop{
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    background:var(--color-text-dark); color:var(--color-input-bg);
+    padding:12px 24px; border-radius:40px;
+    box-shadow:0 8px 16px rgba(119,116,116,.25);
+    transition:border-radius .2s ease, box-shadow .2s ease;
+  }
+  .nav-cluster{ display:flex; align-items:center; gap:24px; }
+  .nav-logo{ width:32px; height:32px; flex:0 0 32px; }
+  .nav-menu{ display:flex; align-items:center; gap:8px; }
+  .nav-item{
+    display:inline-flex; align-items:center; gap:4px;
+    padding:8px 12px; border-radius:20px; white-space:nowrap; flex:0 0 auto;
+    font-size:14px; line-height:16px; color:var(--color-input-bg);
+    transition:background .18s ease, color .18s ease; cursor:pointer;
+    background:none; border:none; font-family:'Roboto',sans-serif;
+  }
+  .nav-item:hover{ background:rgba(255,255,255,.08); color:#fff; }
+  .nav-item .caret{ width:18px; height:18px; transition:transform .2s ease; }
+  .nav-right{ display:flex; align-items:center; gap:16px; flex:0 0 auto; }
+  .nav-login{
+    display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+    padding:8px 16px; border-radius:32px; font-size:14px; line-height:16px; color:var(--color-input-bg);
+    transition:background .18s ease, color .18s ease;
+  }
+  .nav-login:hover{ background:rgba(255,255,255,.08); color:#fff; }
+  .nav-cta{
+    display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+    padding:8px 16px; border:1px solid var(--color-input-bg); border-radius:24px;
+    font-size:14px; line-height:16px; color:#FFFFFF;
+    transition:background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .nav-cta:hover{ background:#fff; color:var(--color-text-dark); border-color:#fff; }
+
+  /* Solutions mega-dropdown — attaches under the nav, squares the nav's bottom corners */
+  .nav-dropdown{
+    position:absolute; left:0; right:0; top:calc(100% - 2px);
+    background:var(--color-text-dark); border-radius:0 0 24px 24px;
+    padding:16px 24px; display:flex; flex-direction:column; gap:8px;
+    box-shadow:0 16px 24px rgba(0,0,0,.28);
+    opacity:0; visibility:hidden; transform:translateY(-8px);
+    transition:opacity .2s ease, transform .2s ease, visibility .2s ease;
+  }
+  .nav-shell.nav-open .nav-dropdown{ opacity:1; visibility:visible; transform:translateY(0); }
+  .nav-shell.nav-open .nav-desktop{ border-radius:24px 24px 0 0; box-shadow:0 8px 16px rgba(119,116,116,.25); }
+  .nav-shell.nav-open .nav-item--solutions{ background:rgba(255,255,255,.08); color:#fff; }
+  .nav-shell.nav-open .nav-item--solutions .caret{ transform:rotate(180deg); }
+  .sol-card{
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    padding:8px 16px; min-height:66px; border-radius:12px; text-align:left; width:100%;
+    background:var(--color-text-dark); transition:background .18s ease;
+  }
+  .sol-card:hover{ background:rgba(255,255,255,.06); }
+  .sol-card__left{ display:flex; align-items:center; gap:16px; min-width:0; }
+  .sol-icon{ width:40px; height:40px; flex:0 0 40px; border-radius:6px; display:flex; align-items:center; justify-content:center; }
+  .sol-text{ display:flex; flex-direction:column; min-width:0; }
+  .sol-text .t{ font-size:14px; font-weight:500; line-height:26px; letter-spacing:-.6px; color:var(--color-input-bg); }
+  .sol-text .d{
+    font-size:14px; font-weight:400; line-height:24px; letter-spacing:-.48px;
+    color:var(--color-footer-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sol-card__chev-wrap{ width:40px; height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; }
+  .sol-card__chev{ width:32px; height:32px; flex:0 0 32px; transform:rotate(-90deg); color:var(--color-input-bg); }
+
+  /* Mobile pill brand + outline button (shared with mobile menu) */
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand svg{ width:32px; height:32px; flex:none; }
+  .brand-text{ display:flex; flex-direction:column; gap:2px; }
+  .brand-name{ font-family:'Roboto'; font-weight:700; font-size:16px; line-height:1; color:#FFFFFF; }
+  .brand-tag{
+    font-family:'Roboto'; font-weight:400; font-size:7px; line-height:1;
+    letter-spacing:.4px; text-transform:uppercase; color:var(--color-input-bg);
+  }
+  .btn-outline-light{
+    border:1px solid rgba(255,255,255,.55);
+    padding:10px 20px; border-radius:999px;
+    font-size:15px; font-weight:500; color:#fff; text-align:center;
+    transition:background .18s ease, border-color .18s ease;
+  }
+  .btn-outline-light:hover{ background:#fff; color:var(--color-text-dark); border-color:#fff; }
+
+  /* Mobile nav pill */
+  .nav-mobile{
+    display:none; align-items:center; justify-content:space-between;
+    background:var(--color-text-dark); color:#fff; border-radius:999px;
+    padding:13px 18px; box-shadow:0 8px 16px rgba(119,116,116,.25);
+  }
+  /* 44x44 hit area (WCAG 2.5.5) — the visual icon stays 28px via an explicit
+     width on the spans below, centered within the larger tap target. */
+  .hamburger{
+    width:44px; height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    border:none; background:none; cursor:pointer; padding:0;
+  }
+  .hamburger span{ display:block; width:28px; height:2px; background:#fff; border-radius:2px; transition:transform .3s ease, opacity .2s ease; }
+  .hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2){ opacity:0; }
+  .hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+  /* Slide-down mobile menu */
+  .mobile-menu{
+    display:none; flex-direction:column; gap:2px; margin-top:10px;
+    background:var(--color-text-dark); border-radius:16px; padding:10px;
+    box-shadow:0 8px 16px rgba(119,116,116,.25);
+  }
+  .mobile-menu.open{ display:flex; }
+  .mobile-menu a{ color:#EDEDED; padding:12px 14px; border-radius:10px; font-size:15px; }
+  .mobile-menu a:hover{ background:rgba(255,255,255,.10); color:#fff; }
+  .mobile-menu .btn-outline-light{ margin-top:6px; text-align:center; }
+
+  @media (max-width:767px){
+    .container{ padding-inline:16px; }
+    .nav-shell{ display:none; }
+    .nav-mobile{ display:flex; }
+    /* anchor for the slide-down menu so it can flip above the pill when docked */
+    .nav-mobile-wrap{ position:relative; }
+    /* When the nav is docked at the bottom, the hamburger menu opens UPWARD (above the
+       pill) instead of downward off-screen. Only affects the docked state; at the top
+       it keeps opening downward exactly as before. */
+    .site-header.is-bottom .mobile-menu.open{
+      position:absolute;
+      left:0; right:0;
+      bottom:calc(100% + 10px);
+      margin-top:0;
+    }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:linear-gradient(180deg, var(--color-brand-primary) 0%, var(--color-brand-primary) 100%);
+    text-align:center;
+    color:#fff;
+    /* 120px top clearance for .site-header, which floats absolutely over the hero */
+    padding:120px 24px 64px;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  /* Decorative blurred glow — mobile only; sits behind the hero content */
+  .hero-ellipse{
+    display:none;
+    position:absolute;
+    width:400px;
+    height:300px;
+    left:50%;
+    top:-100px;
+    transform:translateX(-50%);
+    background:rgba(65,108,16,.502);
+    filter:blur(50px);
+    z-index:0;
+    pointer-events:none;
+  }
+  /* Keeps the real content above .hero-ellipse regardless of source order */
+  .hero > *:not(.hero-ellipse){
+    position:relative;
+    z-index:1;
+  }
+  /* Compare features title: 14/16·700, width 1110, gap-to-headline 16px */
+  .hero .eyebrow{
+    font-size:14px;
+    line-height:16px;
+    font-weight:700;
+    letter-spacing:1.54px;
+    text-transform:uppercase;
+    color:var(--color-border-default);
+    max-width:1110px;
+    margin:0 auto 16px;
+  }
+  /* Hero headline: 48/62·700, width 1110, gap-to-paragraph 24px */
+  .hero h1{
+    font-size:48px;
+    line-height:62px;
+    font-weight:700;
+    letter-spacing:-1.44px;
+    max-width:1110px;
+    margin:0 auto 24px;
+  }
+  /* Payroll pitch description: 28/42·400, width 902, gap-to-button 32px */
+  .hero p{
+    font-size:28px;
+    line-height:42px;
+    font-weight:400;
+    letter-spacing:-0.84px;
+    color:var(--color-hero-subtext);
+    max-width:902px;
+    margin:0 auto 32px;
+  }
+  @media (max-width:767px){
+    .hero{
+      /* Same 120px clearance for the floating .site-header pill at mobile too */
+      padding:120px 16px 64px;
+    }
+    .hero-ellipse{ display:block; }
+    .hero .eyebrow{ display:none; }
+    .hero h1{
+      font-size:32px;
+      line-height:42px;
+      letter-spacing:normal;
+      margin-bottom:24px;
+    }
+    .hero p{
+      font-size:20px;
+      line-height:28px;
+      letter-spacing:normal;
+      margin-bottom:32px;
+    }
+    .hero .btn{
+      width:100%;
+      height:56px;
+    }
+  }
+
+  /* ---------- COMPARISON TABLE (layout + sticky/collapse interaction ported from index.legacy.html) ---------- */
+  .table-section{
+    /* 1920px Figma frame: 216px fixed side gutters (1920 - 2*216 = 1488 ≈ 1489 content column) */
+    /* 64px bottom padding gives the dense comparison table room to breathe before
+       the EOR panel starts, matching the ~64-160px rhythm used between other sections */
+    padding:56px 216px 64px;
+  }
+  .eor-section{
+    padding:0 216px;
+  }
+  /* NOTE: intentionally no overflow-x here. Per the CSS overflow spec, setting
+     overflow-x to anything but "visible" forces overflow-y to compute as "auto"
+     too (even if declared "visible") — that turns THIS element into the nearest
+     scrolling ancestor for any sticky descendant, so the sticky header pins to
+     this box instead of the viewport and never actually appears fixed on scroll.
+     Keeping this wrapper overflow-free is what lets .price-grid stick to the page. */
+  .table-scroll{
+    max-width:1489px;
+    margin:0 auto;
+  }
+  .cmp-desktop{
+    min-width:1040px;
+  }
+  /* fixed 216px gutters only hold up while there's still room for the 1040px-wide
+     desktop table (216*2 + 1040 = 1472) — fall back to fluid 24px padding below that */
+  @media (max-width:1600px){
+    .table-section{ padding:56px 24px 64px; }
+    .eor-section{ padding:0 24px; }
+  }
+  @media (max-width:767px){
+    /* hiring-panel supplies its own 20px inset via margin at this breakpoint */
+    .eor-section{ padding:0; }
+  }
+  @media (max-width:1100px){
+    .cmp-desktop{ min-width:0; }
+    .price-grid{ grid-template-columns:200px repeat(4,minmax(0,1fr)); }
+    .cmp-table col.col-feature{ width:200px; }
+  }
+  /* --- Pricing header row: a CSS grid, separate from the table, stays pinned while the table scrolls beneath it --- */
+  .price-grid{
+    display:grid;
+    grid-template-columns:332px repeat(4,minmax(0,1fr));
+    align-items:stretch;
+    position:sticky;
+    top:-1px;
+    z-index:20;
+    background:var(--color-bg-default);
+    transition:box-shadow .25s ease;
+  }
+  /* soft shadow appears only once the header is actually pinned (see IntersectionObserver below) */
+  .price-grid.is-stuck{
+    box-shadow:0 12px 20px -10px rgba(0,0,0,0.18);
+  }
+  /* min-width:0 overrides the grid item's default min-width:auto (which sizes
+     to the content's min-content width — here the "TALK TO AN EXPERT" button
+     and "Outsourcing Services" text), letting the cell actually shrink to its
+     assigned 1fr track instead of overflowing past it at narrow desktop widths. */
+  .price-cell{
+    padding:24px;
+    min-width:0;
+  }
+  /* "Features" label: Feature Title 20/26·500 */
+  .price-cell--label{
+    display:flex;
+    align-items:flex-end;
+    padding:24px 24px 24px 12px;
+    font-size:20px;
+    line-height:26px;
+    font-weight:500;
+    letter-spacing:-0.6px;
+    color:var(--color-text-primary);
+  }
+  .price-cell .plan-card{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:16px;
+    text-align:center;
+  }
+  /* Plan Name: 24/32·500 */
+  .price-cell .plan-name{
+    font-size:24px;
+    line-height:32px;
+    font-weight:500;
+    letter-spacing:-0.6px;
+    color:var(--color-text-dark);
+    white-space:nowrap;
+  }
+  /* "Outsourcing Services" is the longest plan name — scale it down just enough
+     to stay on one line within the sticky column instead of wrapping. */
+  .price-cell .plan-name--long{
+    font-size:20px;
+    line-height:26px;
+  }
+  /* Safety net once columns get this narrow (as low as 1024px, the new web
+     breakpoint floor): let the long plan name wrap instead of overflowing,
+     and let the CTA button grow past its 40px height instead of forcing its
+     label onto one clipped/overflowing line. Positioned after the base
+     .plan-name/.btn-cta-sm rules above so it actually wins the cascade tie. */
+  @media (max-width:1100px){
+    .price-cell .plan-name{ white-space:normal; }
+    .price-cell .btn-cta-sm{ height:auto; min-height:40px; padding:8px 12px; white-space:normal; text-align:center; }
+  }
+  /* Same thin column dividers as the table body, carried up through the sticky
+     header so the lines run continuously from the header into the rows below. */
+  .price-cell:nth-child(2), .price-cell:nth-child(3), .price-cell:nth-child(4){
+    border-left:1px solid var(--color-border-default);
+  }
+  /* Outsourcing column: continuous green outline only, no fill, flush with the highlighted column below */
+  .price-cell--outsourcing{
+    border:1.5px solid var(--color-brand-primary);
+    border-bottom:none;
+  }
+
+  /* --- Feature table: table-layout:fixed keeps columns honouring colgroup widths,
+     so the highlighted column stays aligned with the price-grid above --- */
+  /* Body Small: 16/24·400 */
+  .cmp-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    table-layout:fixed;
+    font-size:16px;
+    line-height:24px;
+    font-weight:400;
+  }
+  .cmp-table col.col-feature{
+    width:332px;
+  }
+  /* collapsible category header — chevron sits in the last (right-most) column */
+  .cmp-cat{
+    cursor:pointer;
+  }
+  /* Category header ("Payroll Processing" etc.): 14/16·700 */
+  .cmp-cat td{
+    background:var(--color-bg-surface);
+    color:var(--color-text-primary);
+    font-size:14px;
+    line-height:16px;
+    font-weight:700;
+    letter-spacing:1.54px;
+    text-transform:uppercase;
+    padding:16px 12px;
+  }
+  .cmp-cat td:last-child{
+    text-align:right;
+  }
+  /* Base SVG path draws a downward chevron — default (expanded, rows visible)
+     state stays unrotated/down; collapsing rotates it to point up. */
+  .cmp-chev{
+    width:18px;
+    height:18px;
+    color:#777;
+    vertical-align:middle;
+    transition:transform .25s ease;
+  }
+  .cmp-group.collapsed .cmp-chev{
+    transform:rotate(180deg);
+  }
+  .cmp-group.collapsed .cmp-row{
+    display:none;
+  }
+  .cmp-row td{
+    padding:16px 24px;
+    border-bottom:1px solid var(--color-border-default);
+    text-align:center;
+    color:var(--color-text-primary);
+  }
+  .cmp-row td:first-child{
+    padding:16px 12px;
+    text-align:left;
+  }
+  /* Separator between a category band and its first feature row — only that one
+     row gets a top border (every other row already gets its separation from the
+     bottom border of the row above it, so giving them a top border too would
+     just double up the line). */
+  .cmp-cat + .cmp-row td{
+    border-top:1px solid var(--color-border-default);
+  }
+  /* thin column dividers between Features|Xplore|Xpand|Xcelerate, running the full
+     height of the table (including through the shaded category rows, matching the
+     outsourcing column's green border which already does this). The outsourcing
+     column itself is excluded (nth-child(5)) since it already gets its own green
+     border below. */
+  .cmp-cat td:nth-child(2), .cmp-cat td:nth-child(3), .cmp-cat td:nth-child(4),
+  .cmp-row td:nth-child(2), .cmp-row td:nth-child(3), .cmp-row td:nth-child(4){
+    border-left:1px solid var(--color-border-default);
+  }
+  /* green sides on every cell of the outsourcing column stack into one continuous border, no fill */
+  .cmp-cat td.cmp-col-rec, .cmp-row td.cmp-col-rec{
+    border-left:1px solid var(--color-brand-primary);
+    border-right:1px solid var(--color-brand-primary);
+  }
+  /* close the continuous outline with a green edge at the very bottom of the table
+     instead of letting the ordinary grey row-divider show through */
+  .cmp-table tbody:last-of-type tr.cmp-row:last-of-type td.cmp-col-rec{
+    border-bottom:1px solid var(--color-brand-primary);
+  }
+  .status-icon{
+    display:inline-block;
+    width:24px;
+    height:24px;
+  }
+  .status-addon-icon{
+    display:inline-block;
+    height:33px;
+    width:auto;
+  }
+
+  /* ---------- MOBILE PLAN TABLE (< 768px): single-column, switched via a plan dropdown ---------- */
+  .mobile-plan-table{
+    display:none;
+  }
+  .mpt-header{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+    padding:24px 16px;
+    background:#FAFAFA;
+    border-bottom:1px solid #DADADA;
+    position:sticky;
+    top:0;
+    z-index:10;
+    transition:box-shadow .25s ease;
+  }
+  /* soft shadow appears only once the header is actually pinned (see IntersectionObserver below) */
+  .mpt-header.is-stuck{
+    box-shadow:0 12px 20px -10px rgba(0,0,0,0.18);
+  }
+  .mpt-select-wrap{
+    position:relative;
+    width:100%;
+    height:48px;
+    background:#FFFFFF;
+    border:1px solid #D5D5D5;
+    border-radius:6px;
+  }
+  /* .mpt-select itself suppresses its outline below (the wrap's border already sits
+     flush around it), so the wrap needs its own focus indicator to replace it */
+  .mpt-select-wrap:focus-within{
+    border-color:var(--color-brand-cta);
+  }
+  .mpt-select{
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    height:100%;
+    padding:0 40px;
+    border:none;
+    background:none;
+    appearance:none;
+    -webkit-appearance:none;
+    font-family:'Roboto';
+    font-weight:700;
+    font-size:20px;
+    line-height:26px;
+    letter-spacing:-0.6px;
+    color:#1A1A1A;
+    text-align:center;
+    cursor:pointer;
+  }
+  .mpt-select:focus{
+    outline:none;
+  }
+  .mpt-chevron{
+    position:absolute;
+    right:16px;
+    top:50%;
+    width:8px;
+    height:8px;
+    margin-top:-6px;
+    border-right:1.5px solid #777777;
+    border-bottom:1.5px solid #777777;
+    transform:rotate(45deg);
+    transition:transform .15s ease;
+    pointer-events:none;
+  }
+  .mpt-select[aria-expanded="true"] ~ .mpt-chevron{
+    transform:rotate(225deg);
+    margin-top:-2px;
+  }
+  /* Button: full-width, uppercase per the mobile spec (desktop CTAs keep their own casing) */
+  .mpt-cta{
+    width:100%;
+    height:56px;
+    text-transform:uppercase;
+  }
+  /* Neutral by default — the green highlight only belongs to the Outsourcing
+     Services plan (matching the desktop table's highlighted 4th column), toggled
+     via .is-recommended in renderMobilePlanTable() so it's correct at every
+     breakpoint that reuses this same markup (mobile AND tablet). */
+  .mpt-table.is-recommended{
+    background:#F5FBED;
+    border-width:0 1px 1px 1px;
+    border-style:solid;
+    border-color:var(--color-brand-primary);
+  }
+  .mpt-cat{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 12px;
+    background:#F0F0F0;
+    border-top:1px solid #DADADA;
+    cursor:pointer;
+  }
+  .mpt-group:first-child .mpt-cat{
+    border-top:none;
+  }
+  /* Category header: 14/16·700, matches the desktop .cmp-cat treatment */
+  .mpt-cat-name{
+    font-family:'Roboto';
+    font-weight:700;
+    font-size:14px;
+    line-height:16px;
+    letter-spacing:1.54px;
+    text-transform:uppercase;
+    color:var(--color-text-primary);
+  }
+  /* Base .mpt-chevron shape is already down (45deg) by default — expanded
+     (rows visible) stays down; collapsing rotates it to point up, matching
+     the desktop .cmp-chev convention above. */
+  .mpt-cat .mpt-chevron{
+    position:static;
+    margin-top:0;
+    transform:rotate(45deg);
+    transition:transform .25s ease;
+  }
+  .mpt-group.collapsed .mpt-cat .mpt-chevron{
+    transform:rotate(225deg);
+  }
+  .mpt-group.collapsed .mpt-row{
+    display:none;
+  }
+  .mpt-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 12px;
+    min-height:56px;
+    box-sizing:border-box;
+    background:#FFFFFF;
+    border-bottom:1px solid #DADADA;
+  }
+  /* Body Small: 16/24·400 */
+  .mpt-row-name{
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:16px;
+    line-height:24px;
+    letter-spacing:-0.48px;
+    color:var(--color-text-mid);
+  }
+  /* "Features" column label — only shown at tablet, where the header becomes a real
+     2-column table (see the tablet media block below) instead of mobile's stacked one */
+  .mpt-features-label{
+    display:none;
+  }
+  /* Tablet reuses the same dropdown-driven single-plan table as mobile (the desktop
+     5-column grid has no room between 601-1023px) — table-section keeps its 24px
+     side padding here instead of going full-bleed like the true mobile breakpoint does. */
+  @media (max-width:1023px) and (min-width:768px){
+    .table-scroll{ display:none; }
+    .mobile-plan-table{ display:block; }
+
+    /* Reshapes the same header/row markup used by mobile into a real 2-column
+       table (Features label | single plan column) with a divider line, instead
+       of mobile's full-width stacked rows */
+    .mpt-header{
+      display:grid;
+      grid-template-columns:55% 45%;
+      align-items:end;
+      gap:16px 24px;
+      padding:24px;
+    }
+    .mpt-features-label{
+      display:block;
+      grid-column:1;
+      grid-row:1 / span 2;
+      font-family:'Roboto';
+      font-weight:500;
+      font-size:20px;
+      line-height:26px;
+      letter-spacing:-0.6px;
+      color:var(--color-text-primary);
+    }
+    .mpt-select-wrap{ grid-column:2; grid-row:1; width:auto; }
+    .mpt-cta{ grid-column:2; grid-row:2; width:auto; }
+
+    .mpt-cat{
+      display:grid;
+      grid-template-columns:55% 45%;
+    }
+    .mpt-cat .mpt-chevron{ justify-self:end; }
+
+    .mpt-row{
+      display:grid;
+      grid-template-columns:55% 45%;
+      align-items:center;
+      justify-items:center;
+    }
+    .mpt-row-name{ justify-self:start; }
+
+    /* divider line between the Features column and the plan column, matching
+       the desktop .cmp-table's column split — skipped on shaded category rows,
+       which span both columns uninterrupted */
+    /* .mpt-header already establishes a positioning context via its base position:sticky —
+       redeclaring position here would silently override that (sticky is a positioned value
+       too), so only .mpt-row needs position:relative added for its own divider anchor. */
+    .mpt-row{ position:relative; }
+    .mpt-header::after, .mpt-row::after{
+      content:"";
+      position:absolute;
+      top:0; bottom:0;
+      left:55%;
+      width:1px;
+      background:#DADADA;
+    }
+  }
+  @media (max-width:767px){
+    .table-section{ padding:0 0 40px; }
+    .table-scroll{ display:none; }
+    .mobile-plan-table{ display:block; }
+  }
+
+  /* ---------- GLOBAL HIRING PANEL ---------- */
+  .hiring-panel{
+    max-width:1489px;
+    /* table-section already contributes 64px bottom padding above, topping
+       that up to 104px so the dense comparison table gets real breathing room
+       before this panel. Bottom margin is the full 96px gap to the
+       next section's box (social-proof then adds its own 64px internal
+       top padding on top of this, before its title text). */
+    margin:40px auto 96px;
+    background:#F4F4F1;
+    border-radius:12px;
+    padding:40px;
+    display:flex;
+    gap:40px;
+    align-items:stretch;
+    flex-wrap:wrap;
+  }
+  /* top copy (badge/heading/body) pins to the top, CTA pins to the bottom —
+     both edges align with the right-side grid's top/bottom */
+  .hiring-left{
+    /* grow-ratio-based (656:713) instead of a literal px basis, so the two
+       columns always sum to exactly the available width and never wrap due
+       to a stray sub-pixel rounding difference */
+    flex:656 1 300px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:32px;
+  }
+  /* Tag "Employer of Record (EOR)": Caption 10/12·700 */
+  .hiring-tag{
+    display:inline-block;
+    font-size:10px;
+    line-height:12px;
+    font-weight:700;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+    color:var(--color-brand-primary);
+    background:#e2f1e0;
+    border-radius:999px;
+    padding:4px 12px;
+    margin-bottom:8px;
+  }
+  /* Feature comparison description (heading): Feature H3 40/52·700 */
+  .hiring-left h2{
+    font-size:40px;
+    line-height:52px;
+    font-weight:700;
+    letter-spacing:-1.2px;
+    text-transform:capitalize;
+    color:var(--color-text-primary);
+    margin:0 0 16px;
+  }
+  /* Feature comparison description (body): Body Large 20/32·400 */
+  .hiring-left p{
+    font-size:20px;
+    line-height:32px;
+    font-weight:400;
+    letter-spacing:-0.6px;
+    color:var(--color-text-primary);
+    margin:0;
+  }
+  .hiring-left .btn{
+    align-self:flex-start;
+  }
+  .hiring-right{
+    flex:713 1 300px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  .hiring-item{
+    background:#fff;
+    border-radius:10px;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+  .hiring-icon{
+    width:48px;
+    height:48px;
+    border-radius:8px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--color-brand-primary);
+  }
+  .hiring-item p{
+    margin:0;
+    font-size:16px;
+    line-height:24px;
+    letter-spacing:-0.48px;
+    color:var(--color-text-primary);
+  }
+  /* Shared stacking layout for both tablet (768-1023) and mobile (<=767): copy on top,
+     icon grid below, CTA last. Sizing for each range is scoped separately below. */
+  @media (max-width:1023px){
+    .hiring-panel{
+      flex-direction:column;
+    }
+    /* promotes hiring-copy + the CTA to direct flex items of .hiring-panel, so they
+       can be reordered around .hiring-right (copy -> items -> button) without
+       touching the underlying markup/content */
+    .hiring-left{
+      display:contents;
+    }
+    .hiring-copy{
+      order:0;
+    }
+    .hiring-right{
+      order:1;
+    }
+    .hiring-left .btn{
+      order:2;
+    }
+  }
+  @media (max-width:767px){
+    .hiring-panel{
+      margin:20px 16px 40px;
+      padding:16px;
+      gap:24px;
+    }
+    .hiring-left h2{
+      font-size:24px;
+      line-height:28px;
+      margin-bottom:8px;
+    }
+    .hiring-left p{
+      font-size:14px;
+      line-height:20px;
+    }
+    .hiring-right{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .hiring-item{
+      padding:12px;
+      gap:12px;
+      border-radius:8px;
+    }
+    .hiring-icon{
+      width:28px;
+      height:28px;
+      border-radius:5px;
+      background:var(--color-brand-primary);
+    }
+    .hiring-icon img{
+      width:14px;
+      height:14px;
+    }
+    .hiring-item p{
+      font-size:13px;
+      line-height:15px;
+    }
+    .hiring-left .btn{
+      align-self:stretch;
+      width:100%;
+      height:56px;
+      text-transform:uppercase;
+    }
+  }
+
+  /* ---------- SOCIAL PROOF ---------- */
+  .social-proof{
+    padding:64px 24px;
+    text-align:center;
+    background:var(--color-bg-surface-alt);
+  }
+  /* Feature Title: 20/26·500 */
+  .social-proof p.title{
+    font-size:20px;
+    line-height:26px;
+    font-weight:500;
+    color:var(--color-text-mid);
+    margin:0 0 32px;
+  }
+  .logos-row{
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .logo-box{
+    width:112px;
+    height:48px;
+    object-fit:contain;
+  }
+  /* mindfire's logo art needs extra width at its natural aspect ratio to read
+     clearly at desktop/tablet — the mobile carousel below overrides this back
+     to a uniform width so every logo peeks/snaps identically */
+  .logo-box--wide{
+    width:145px;
+  }
+  /* Dots under the mobile logo carousel — hidden on desktop, where all logos wrap in place */
+  .social-proof-dots{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin-top:32px;
+  }
+  .social-proof-dots span{
+    width:9px;
+    height:9px;
+    border-radius:24px;
+    background:var(--color-border-default);
+  }
+  .social-proof-dots span.is-active{
+    width:27px;
+    background:var(--color-brand-primary);
+  }
+  @media (max-width:767px){
+    .social-proof{ padding:40px 0; }
+    .social-proof p.title{ padding:0 16px; }
+    /* Too many logos for one screen — scrolls horizontally instead of wrapping.
+       Side padding is in vw (not %) so it can't resolve against .logo-box's own
+       shrunk content box — each logo is 60vw wide with 20vw of empty space on
+       either side of the row, so centering a logo via scroll-snap always leaves
+       ~20vw (roughly half a logo's width) of the neighbor peeking in on both
+       sides, and even the first/last logo can still reach a centered position. */
+    .logos-row{
+      flex-wrap:nowrap;
+      justify-content:flex-start;
+      overflow-x:auto;
+      overflow-y:hidden;
+      scroll-snap-type:x mandatory;
+      padding:0 20vw;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      -ms-overflow-style:none;
+    }
+    .logos-row::-webkit-scrollbar{
+      display:none;
+      width:0;
+      height:0;
+    }
+    /* height:auto (not a fixed px height) so each logo's own baked-in aspect
+       ratio governs its height at 60vw — the source PNGs are pre-cropped card
+       images at varying ratios (that's why mindfire needed a wider box at
+       desktop), so forcing one fixed height left dead letterboxed space around
+       the narrower ones instead of the cards actually touching/peeking. */
+    .logo-box{
+      flex:none;
+      width:60vw;
+      height:auto;
+      scroll-snap-align:center;
+      scroll-snap-stop:always;
+    }
+    .social-proof-dots{ display:flex; }
+  }
+
+  /* ---------- STATS BAR ---------- */
+  .stats-section{
+    padding:0 24px 64px;
+    background:var(--color-bg-surface-alt);
+  }
+  .stats-card{
+    max-width:1280px;
+    margin:0 auto;
+    background:#eaeae6;
+    border-radius:999px;
+    padding:28px 48px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:nowrap;
+    gap:24px;
+  }
+  /* The nowrap single-row layout above needs ~1280px of width to fit 3 stats +
+     3 rating cards without overflowing — that's independent of the 1024px
+     desktop/web breakpoint used everywhere else on the page, so it gets its
+     own narrowly-scoped range instead of changing the main breakpoint. */
+  @media (max-width:1280px) and (min-width:1024px){
+    .stats-card{ flex-wrap:wrap; border-radius:24px; justify-content:center; }
+  }
+  .stats-left{
+    display:flex;
+    align-items:center;
+  }
+  .stat{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    padding:0 36px;
+    gap:6px;
+  }
+  /* stat-value-*: 28/36·700, letter-spacing -0.84px, dedicated stat-highlight green */
+  .stat .num{
+    font-size:28px;
+    line-height:36px;
+    font-weight:700;
+    letter-spacing:-0.84px;
+    color:var(--color-stat-highlight);
+    margin:0;
+  }
+  /* stat-label-*: 13/20·400 */
+  .stat .label{
+    font-size:13px;
+    line-height:20px;
+    font-weight:400;
+    color:var(--color-text-mid);
+    margin:0;
+    white-space:nowrap;
+  }
+  .stat-divider{
+    width:1px;
+    height:56px;
+    background:#c8c8c2;
+  }
+  .stats-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .rating-card{
+    background:#fff;
+    border-radius:12px;
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:none;
+  }
+  .rating-logo{
+    flex:none;
+    width:32px;
+    height:32px;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .rating-info{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:3px;
+  }
+  .rating-score{
+    font-size:18px;
+    font-weight:700;
+    line-height:22px;
+    color:#222;
+    margin:0;
+  }
+  .rating-stars{
+    display:flex;
+    align-items:center;
+    gap:2px;
+  }
+  .rating-stars svg{
+    width:12px;
+    height:12px;
+    display:block;
+  }
+  .rating-stars .star-half{
+    clip-path:inset(0 50% 0 0);
+  }
+  /* Caption: 10/12·500 */
+  .rating-source{
+    font-size:10px;
+    line-height:12px;
+    font-weight:500;
+    color:#888;
+    margin:0;
+    white-space:nowrap;
+  }
+  .badge-card{
+    box-sizing:border-box;
+    height:78px;
+    padding:12px 16px;
+    gap:10px;
+    background:#fff;
+    border-radius:12px;
+    display:flex;
+    flex:none;
+    align-items:center;
+    justify-content:flex-start;
+  }
+  .badge-card-text{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .badge-card-title{
+    margin:0;
+    font-family:'Roboto';
+    font-weight:700;
+    font-size:11px;
+    line-height:15px;
+    color:var(--color-text-primary);
+  }
+  .badge-card-year{
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:10px;
+    line-height:14px;
+    color:#888888;
+  }
+  @media (max-width:767px){
+    .stats-section{ padding:40px 16px; }
+    .stats-card{
+      border-radius:24px;
+      padding:24px;
+      flex-wrap:nowrap;
+      align-items:flex-start;
+      gap:32px;
+    }
+    /* Card is pixel-tight at exactly a 390px frame (spec's own math: 110+160+32
+       gap+48 padding = 350 = 390-40 section padding, with zero slack) — so on top
+       of ratio-based flex-basis, every level also gets min-width:0 (flex default
+       min-width:auto blocks shrinking below content size) and text gets permission
+       to break rather than force overflow on real devices narrower than 390px. */
+    .stats-left{
+      flex:110 1 0;
+      min-width:0;
+      flex-direction:column;
+      gap:32px;
+    }
+    .stat{ padding:0; min-width:0; }
+    .stat .label{ white-space:normal; }
+    .stat-divider{ display:none; }
+    .stats-right{
+      flex:160 1 0;
+      min-width:0;
+      flex-direction:column;
+      align-items:stretch;
+      gap:32px;
+    }
+    .rating-card{
+      box-sizing:border-box;
+      width:100%;
+      min-width:0;
+    }
+    .rating-info{
+      min-width:0;
+      flex:1 1 0;
+    }
+    .rating-score, .rating-source{
+      white-space:normal;
+      overflow-wrap:break-word;
+      word-break:break-word;
+    }
+    .badge-card{
+      box-sizing:border-box;
+      min-width:0;
+      width:100%;
+      height:auto;
+      justify-content:flex-start;
+      gap:12px;
+      padding:12px 16px;
+    }
+    .badge-card-text{
+      display:flex;
+      min-width:0;
+      flex:1 1 0;
+    }
+    .badge-card-title, .badge-card-year{
+      overflow-wrap:break-word;
+      word-break:break-word;
+    }
+  }
+
+  /* ---------- FAQ ---------- */
+  /* FAQ section: Auto layout row, justify space-between, padding 90/140, gap 172 (1920 frame) */
+  .faq-section{
+    display:flex;
+    justify-content:center;
+    padding:90px 140px;
+    background:#FCFAFA;
+  }
+  /* FAQ container: Auto layout column, align center, gap 48, width 1200 */
+  .faq-container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:48px;
+    width:100%;
+    max-width:1200px;
+  }
+  /* Section-header: Auto layout column, align center, gap 8, width 626 */
+  .faq-header{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    max-width:626px;
+    text-align:center;
+  }
+  /* FAQ headline: 40/52·700 */
+  .faq-header h2{
+    font-size:40px;
+    line-height:52px;
+    font-weight:700;
+    letter-spacing:-1.2px;
+    color:var(--color-text-primary);
+    margin:0;
+  }
+  /* FAQ question container: Auto layout row, align center, gap 8 */
+  /* FAQ prompt text: 14/16·400 */
+  .faq-header .sub{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    font-size:14px;
+    line-height:16px;
+    font-weight:400;
+    color:var(--color-text-mid);
+  }
+  /* FAQ contact link: 16/24·600 */
+  .faq-header .sub a{
+    font-size:16px;
+    line-height:24px;
+    font-weight:600;
+    letter-spacing:-0.48px;
+    color:var(--color-brand-cta);
+    text-decoration:underline;
+  }
+  /* FAQ items container: Auto layout column, align flex-start, gap 16, width 1200 */
+  .faq-list{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    width:100%;
+  }
+  /* FAQ-Accordion: Auto layout row, align flex-start, padding 16/24, gap 24 */
+  .faq-item{
+    box-sizing:border-box;
+    background:#fff;
+    border:1px solid transparent;
+    border-radius:8px;
+    padding:16px 24px;
+    display:flex;
+    align-items:flex-start;
+    gap:24px;
+    cursor:pointer;
+    transition:border-color .2s ease;
+  }
+  .faq-item.is-open{
+    border-color:#E4E4E4;
+  }
+  /* Frame 97: Auto layout column, gap 8 */
+  .faq-item .faq-item-body{
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    min-width:0;
+  }
+  /* FAQ-Accordion question: Body Large 20/32·400 */
+  .faq-item .faq-item-question{
+    font-size:20px;
+    line-height:32px;
+    font-weight:400;
+    letter-spacing:-0.6px;
+    color:var(--color-faq-question);
+  }
+  /* Smart-animate wrapper: 0fr->1fr grid row animates height without a fixed px value */
+  .faq-item .faq-item-answer-wrap{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .28s cubic-bezier(.4,0,.2,1);
+  }
+  .faq-item.is-open .faq-item-answer-wrap{
+    grid-template-rows:1fr;
+  }
+  /* FAQ-Accordion answer: Body Small 16/24·400 */
+  .faq-item .faq-item-answer{
+    overflow:hidden;
+    min-height:0;
+    margin:0;
+    font-size:16px;
+    line-height:24px;
+    font-weight:400;
+    letter-spacing:-0.48px;
+    color:var(--color-text-mid);
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .faq-item.is-open .faq-item-answer{
+    opacity:1;
+    transition:opacity .22s ease .08s;
+  }
+  /* icon: plain thin "+" glyph that morphs into "−" — no filled box, matches reference */
+  .faq-item .plus{
+    position:relative;
+    flex:none;
+    width:24px;
+    height:24px;
+  }
+  .faq-item .plus::before,
+  .faq-item .plus::after{
+    content:'';
+    position:absolute;
+    top:50%;
+    left:50%;
+    background:#999999;
+    transition:transform .25s cubic-bezier(.4,0,.2,1);
+  }
+  .faq-item .plus::before{
+    width:12px;
+    height:1.5px;
+    transform:translate(-50%,-50%);
+  }
+  .faq-item .plus::after{
+    width:1.5px;
+    height:12px;
+    transform:translate(-50%,-50%);
+  }
+  .faq-item.is-open .plus::after{
+    transform:translate(-50%,-50%) rotate(90deg);
+  }
+  @media (max-width:1023px){
+    .faq-header{ max-width:100%; }
+    .faq-header .sub{ flex-direction:column; gap:4px; }
+  }
+  /* Tablet range only — below 768px the dedicated mobile block takes over */
+  @media (max-width:1023px) and (min-width:768px){
+    .faq-section{ padding:56px 24px; }
+    .faq-header h2{ font-size:28px; line-height:36px; }
+    .faq-item .faq-item-question{ font-size:16px; line-height:24px; }
+  }
+  @media (max-width:767px){
+    .faq-section{ padding:64px 16px; }
+    .faq-header h2{ font-size:32px; line-height:42px; }
+    .faq-header .sub{ gap:8px; }
+    .faq-item .faq-item-question{ font-size:16px; line-height:24px; letter-spacing:-0.48px; }
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--color-bg-footer);
+    color:#c9c9c9;
+    padding:56px 24px 0;
+  }
+  .footer-top{
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:40px;
+    padding-bottom:40px;
+  }
+  .footer-brand{
+    width:226px;
+  }
+  .footer-logo{
+    width:120px;
+    height:42px;
+    margin-bottom:16px;
+  }
+  .footer-brand p{
+    font-size:14px;
+    color:var(--color-footer-muted);
+    line-height:1.5;
+  }
+  .footer-cols{
+    display:flex;
+    gap:82px;
+    flex-wrap:wrap;
+  }
+  .footer-col h4{
+    font-size:14px;
+    font-weight:400;
+    color:#fff;
+    margin:0 0 12px;
+  }
+  .footer-col ul li{
+    margin-bottom:8px;
+  }
+  .footer-col ul li a{
+    font-size:14px;
+    color:var(--color-footer-muted);
+  }
+  .footer-contact-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:8px;
+    font-size:14px;
+    color:var(--color-footer-muted);
+  }
+  .footer-icon{
+    width:20px;
+    height:20px;
+    flex:none;
+    color:var(--color-footer-muted);
+  }
+
+  .certifications-row{
+    max-width:1200px;
+    margin:0 auto;
+    border-top:1px solid #333;
+    display:flex;
+    justify-content:center;
+    gap:44px;
+    padding:24px 0;
+    flex-wrap:wrap;
+  }
+  .cert-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    width:164px;
+  }
+  .cert-logo{
+    width:76px;
+    height:40px;
+    object-fit:contain;
+  }
+  .cert-item p{
+    font-size:16px;
+    color:var(--color-footer-muted);
+    text-align:center;
+    margin:0;
+  }
+  /* Copyright/legal row: 14/18·400 */
+  .copyright-row{
+    max-width:1200px;
+    margin:0 auto;
+    border-top:1px solid #333;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 0;
+    font-size:14px;
+    line-height:18px;
+    font-weight:400;
+    letter-spacing:-0.28px;
+    color:var(--color-copyright);
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .copyright-row .links{
+    display:flex;
+    gap:32px;
+  }
+  /* Shared 2x2 link grid for both tablet (768-1023) and mobile (<=767) — the desktop's
+     single wrapped row of four columns doesn't fit either narrower width. */
+  @media (max-width:1023px){
+    .footer-top{ flex-direction:column; gap:24px; padding-bottom:24px; }
+    .footer-brand{ width:100%; }
+    .footer-cols{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:32px 24px;
+    }
+  }
+  @media (max-width:767px){
+    footer{ padding:40px 16px 0; }
+    .certifications-row{
+      flex-direction:column;
+      align-items:center;
+      gap:44px;
+      padding:24px 0;
+    }
+    .copyright-row{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:16px;
+      padding:16px 0 24px;
+    }
+  }
+
+  @media (max-width:900px){
+    .nav-links, .nav-right .login{display:none;}
+  }
+  /* Tablet range (768-1023px) — below 768px the dedicated mobile blocks for
+     these same components (hero, hiring-panel, stats-card) take over instead.
+     Widened from the original 601-900 cutoff so real tablets in landscape
+     (iPad Pro ~1024-1194, Surface ~1280) get this layout too, instead of
+     falling into the desktop table/hero styles they have no room for. */
+  @media (max-width:1023px) and (min-width:768px){
+    /* nav pill: fill the container's own 24px gutter instead of adding its own
+       extra 8px inset on top, so its edge margin matches every other section */
+    .nav-shell{ max-width:100%; }
+
+    .hero{ padding:120px 40px 80px; }
+    .hero h1{ font-size:36px; line-height:46px; letter-spacing:-1px; }
+    .hero p{ font-size:18px; line-height:150%; letter-spacing:normal; }
+
+    .hiring-panel{ margin:32px 24px 64px; padding:24px; gap:24px; }
+    .hiring-left h2{ font-size:32px; line-height:38px; margin-bottom:12px; }
+    .hiring-left p{ font-size:16px; line-height:24px; }
+    .hiring-item{ padding:16px; gap:16px; }
+    .hiring-icon{ width:40px; height:40px; }
+    .hiring-icon img{ width:20px; height:20px; }
+    .hiring-item p{ font-size:14px; line-height:20px; }
+
+    /* space-between stretches each wrapped row to the full container width
+       independently, so a 5-logo row and a leftover 3-logo row end up with
+       different gap sizes — center + a fixed gap keeps the gap even while
+       still centering each wrapped line (so the shorter leftover row centers
+       instead of hugging the left edge) */
+    .logos-row{ justify-content:center; gap:32px 40px; }
+
+    .stats-section{ padding:32px; }
+    .stats-card{ border-radius:32px; justify-content:center; flex-wrap:wrap; padding:32px; gap:24px; }
+    /* stretch each wrapped row to the card's full width so space-between has
+       room to actually distribute the items across it, instead of clustering
+       them together as a shrink-wrapped, centered block */
+    .stats-left{ width:100%; justify-content:space-between; }
+    .stats-right{ width:100%; justify-content:space-between; }
+    .stat{padding:0 16px;}
+  }
+
+  /* ---------- CONTACT MODAL ("Talk to an Expert") ---------- */
+  .modal-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(26,26,26,.5);
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    overflow-y:auto;
+  }
+  .modal-backdrop.is-open{
+    display:flex;
+  }
+  /* Contact form panel */
+  .contact-modal{
+    box-sizing:border-box;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    width:487px;
+    max-width:100%;
+    padding:24px;
+    gap:40px;
+    background:#FFFFFF;
+    border:1px solid #E4E4E4;
+    box-shadow:0px 8px 12px rgba(213,213,213,.25);
+    border-radius:12px;
+    margin:auto;
+  }
+  .contact-modal-close{
+    position:absolute;
+    top:16px;
+    right:16px;
+    width:24px;
+    height:24px;
+    border:none;
+    background:none;
+    cursor:pointer;
+    color:#777777;
+    font-size:20px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .contact-modal-main{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:32px;
+    width:100%;
+  }
+  /* "Talk to an Expert" title: 32/42·700, all-small-caps */
+  .contact-modal h2{
+    font-family:'Roboto';
+    font-weight:700;
+    font-size:32px;
+    line-height:42px;
+    font-variant:all-small-caps;
+    color:var(--color-text-primary);
+    margin:0;
+  }
+  .contact-form-fields{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:32px;
+    width:100%;
+  }
+  /* Raises the open dropdown's field above later normal-flow siblings, which would
+     otherwise paint over its absolutely-positioned panel (same stacking level, later
+     in DOM order) */
+  .cf-field.has-open-menu{
+    position:relative;
+    z-index:20;
+  }
+  .cf-field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    width:100%;
+  }
+  .cf-input-wrap{
+    position:relative;
+    width:100%;
+    isolation:isolate;
+  }
+  /* Floating label: sits on the border line, bg matches field so it "cuts" the stroke.
+     Hidden by default (Default state shows the placeholder inline instead) and only
+     revealed once the field is focused (Active, orange) or has a value (Filled) —
+     see the :focus / :not(:placeholder-shown) / .has-value rules below each field type. */
+  .cf-label{
+    position:absolute;
+    left:8px;
+    top:-8px;
+    padding:0 6px;
+    background:#FFFFFF;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:10px;
+    line-height:12px;
+    color:var(--color-text-primary);
+    z-index:1;
+    white-space:nowrap;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .12s ease;
+  }
+  .cf-input,
+  .cf-select{
+    box-sizing:border-box;
+    width:100%;
+    height:48px;
+    padding:0 16px;
+    background:#FFFFFF;
+    border:1px solid #D5D5D5;
+    border-radius:6px;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:14px;
+    line-height:16px;
+    color:#1A1A1A;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+  .cf-input::placeholder{
+    color:#777777;
+  }
+  .cf-input:focus,
+  .cf-select:focus{
+    outline:none;
+    border-color:var(--color-brand-cta);
+  }
+  .cf-phone:focus-within{
+    border-color:var(--color-brand-cta);
+  }
+  /* Active (focused): label floats and turns orange, whether the field is empty or filled */
+  .cf-input:focus ~ .cf-label,
+  .cf-select:focus ~ .cf-label,
+  .cf-phone:focus-within ~ .cf-label{
+    opacity:1;
+    color:var(--color-brand-cta);
+  }
+  /* Filled (has a value, not focused): label floats in its normal (non-orange) color */
+  .cf-input:not(:placeholder-shown):not(:focus) ~ .cf-label,
+  .cf-phone:has(.cf-phone-number:not(:placeholder-shown)):not(:focus-within) ~ .cf-label,
+  .cf-field.has-value .cf-select:not(:focus) ~ .cf-label{
+    opacity:1;
+  }
+  /* Error: label stays visible and turns red regardless of empty/filled/focus state */
+  .cf-field.has-error .cf-label{
+    opacity:1;
+  }
+  .cf-select{
+    cursor:pointer;
+  }
+  .cf-dropdown-trigger{
+    text-align:left;
+    font-family:'Roboto';
+  }
+  /* Chevron drawn from two borders rotated into a "v"; flips when the dropdown is open */
+  .cf-chevron{
+    position:absolute;
+    right:16px;
+    top:50%;
+    width:8px;
+    height:8px;
+    margin-top:-6px;
+    border-right:1.5px solid #333333;
+    border-bottom:1.5px solid #333333;
+    transform:rotate(45deg);
+    transition:transform .15s ease;
+    pointer-events:none;
+  }
+  .cf-dropdown-trigger[aria-expanded="true"] + .cf-chevron{
+    transform:rotate(225deg);
+    margin-top:-2px;
+  }
+  /* Dropdown panel */
+  .cf-dropdown-panel{
+    display:none;
+    flex-direction:column;
+    align-items:flex-start;
+    position:absolute;
+    left:0;
+    top:calc(100% + 8px);
+    width:100%;
+    box-sizing:border-box;
+    padding:8px;
+    gap:8px;
+    background:#FFFFFF;
+    border:1px solid #E4E4E4;
+    box-shadow:0px 8px 12px rgba(213,213,213,.35);
+    border-radius:12px;
+    z-index:5;
+    list-style:none;
+    margin:0;
+  }
+  .cf-dropdown-panel.is-open{
+    display:flex;
+  }
+  .cf-dropdown-item{
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    width:100%;
+    height:48px;
+    padding:16px;
+    border-radius:6px;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:14px;
+    line-height:16px;
+    color:var(--color-text-primary);
+    cursor:pointer;
+  }
+  .cf-dropdown-item:hover,
+  .cf-dropdown-item.is-active{
+    background:#E3E3E3;
+    color:#1A1A1A;
+  }
+  .cf-error-text{
+    display:none;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:12px;
+    line-height:14px;
+    color:#EF4242;
+  }
+  .cf-field.has-error .cf-input,
+  .cf-field.has-error .cf-select,
+  .cf-field.has-error .cf-phone{
+    border-color:#EF4242;
+  }
+  .cf-field.has-error .cf-label{
+    color:#EF4242;
+  }
+  .cf-field.has-error .cf-error-text{
+    display:block;
+  }
+  /* Muted "combo" fields: phone number + job title */
+  .cf-field-muted .cf-input,
+  .cf-phone{
+    background:#F3F6F7;
+  }
+  .cf-phone{
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    width:100%;
+    height:48px;
+    background:#F3F6F7;
+    border:1px solid #D5D5D5;
+    border-radius:6px;
+    padding:0 16px 0 0;
+  }
+  .cf-phone-code{
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    height:24px;
+    padding:0 12px 0 16px;
+    border:none;
+    border-right:1px solid #C2C3BD;
+    background:transparent;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:14px;
+    line-height:16px;
+    color:#777777;
+    appearance:none;
+    -webkit-appearance:none;
+    cursor:pointer;
+  }
+  .cf-phone-number{
+    flex:1 1 auto;
+    min-width:0;
+    height:100%;
+    border:none;
+    background:transparent;
+    padding:0 0 0 12px;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:14px;
+    line-height:16px;
+    color:#1A1A1A;
+  }
+  .cf-phone-number::placeholder{
+    color:#777777;
+  }
+  .cf-phone-number:focus{
+    outline:none;
+  }
+  .contact-modal-footer{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    width:100%;
+  }
+  /* Primary-lg-CTA / Submit */
+  .cf-submit{
+    box-sizing:border-box;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:12px 20px;
+    width:100%;
+    height:48px;
+    background:var(--color-brand-cta);
+    border:none;
+    border-radius:6px;
+    font-family:'Roboto';
+    font-weight:600;
+    font-size:16px;
+    line-height:24px;
+    letter-spacing:-0.48px;
+    text-transform:uppercase;
+    color:#FFFFFF;
+    cursor:pointer;
+    transition:background-color .15s ease;
+  }
+  .cf-submit:hover{
+    background:#e56800;
+  }
+  .cf-disclaimer{
+    margin:0;
+    font-family:'Roboto';
+    font-weight:400;
+    font-size:13px;
+    line-height:20px;
+    text-align:center;
+    color:#777777;
+  }
+  .cf-disclaimer b{
+    font-weight:600;
+    color:#555555;
+  }
+  .contact-modal-success{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    text-align:center;
+    padding:32px 0;
+  }
+  .contact-modal-success-icon{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:var(--color-state-success);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:6px;
+  }
+  .contact-modal-success h3{
+    margin:0;
+    font-family:'Roboto';
+    font-weight:700;
+    font-size:20px;
+    color:var(--color-text-primary);
+  }
+  .contact-modal-success p{
+    margin:0;
+    font-family:'Roboto';
+    font-size:14px;
+    line-height:20px;
+    color:var(--color-text-mid);
+  }
+  .contact-modal.is-submitted .contact-modal-main,
+  .contact-modal.is-submitted .contact-modal-footer{
+    display:none;
+  }
+  .contact-modal.is-submitted .contact-modal-success{
+    display:flex;
+  }
+  @media (max-width:520px){
+    .contact-modal{ width:100%; padding:20px; gap:24px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <header class="site-header">
+    <div class="container">
+      <!-- Desktop nav (absolute, non-sticky) + Solutions hover dropdown -->
+      <div class="nav-shell" id="navShell">
+        <nav class="nav-desktop" aria-label="Primary">
+          <div class="nav-cluster">
+            <a href="#" class="nav-logo" aria-label="Paybooks home">
+              <img src="Pricing-page-assets/Web-paybooks%20-topnav-Logo.svg" width="32" height="32" alt="">
+            </a>
+            <div class="nav-menu" role="menubar">
+              <button class="nav-item nav-item--solutions" id="solutionsBtn" role="menuitem" aria-haspopup="true" aria-expanded="false">
+                Solutions
+                <svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <a href="#" class="nav-item" role="menuitem">Pricings</a>
+              <a href="#" class="nav-item" role="menuitem">Resources</a>
+              <a href="#" class="nav-item" role="menuitem">About Us</a>
+            </div>
+          </div>
+          <div class="nav-right">
+            <a href="#" class="nav-login">Login</a>
+            <a href="#" class="nav-cta">Outsourced Payroll</a>
+          </div>
+        </nav>
+
+        <!-- Solutions dropdown -->
+        <div class="nav-dropdown" id="navDropdown" role="menu" aria-label="Solutions">
+          <a href="#" class="sol-card" role="menuitem">
+            <span class="sol-card__left">
+              <span class="sol-icon" style="background:#039C38" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.7h18"/><path d="M13.6 11.4l2.2 2.2-2.2 2.2M16 13.6H8.2"/><path d="M10.4 18.8l-2.2-2.2 2.2-2.2"/></svg>
+              </span>
+              <span class="sol-text">
+                <span class="t">Payroll Software</span>
+                <span class="d">The easiest and stress-free way to manage Payroll &amp; Compliance</span>
+              </span>
+            </span>
+            <span class="sol-card__chev-wrap"><svg class="sol-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+          <a href="#" class="sol-card" role="menuitem">
+            <span class="sol-card__left">
+              <span class="sol-icon" style="background:#FF7300" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.7h18"/><path d="M13.6 11.4l2.2 2.2-2.2 2.2M16 13.6H8.2"/><path d="M10.4 18.8l-2.2-2.2 2.2-2.2"/></svg>
+              </span>
+              <span class="sol-text">
+                <span class="t">Managed Payroll</span>
+                <span class="d">The easiest and stress-free way to manage Payroll &amp; Compliance</span>
+              </span>
+            </span>
+            <span class="sol-card__chev-wrap"><svg class="sol-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+          <a href="#" class="sol-card" role="menuitem">
+            <span class="sol-card__left">
+              <span class="sol-icon" style="background:#997FFF" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.7h18"/><path d="M13.6 11.4l2.2 2.2-2.2 2.2M16 13.6H8.2"/><path d="M10.4 18.8l-2.2-2.2 2.2-2.2"/></svg>
+              </span>
+              <span class="sol-text">
+                <span class="t">Employer of Record</span>
+                <span class="d">The easiest and stress-free way to manage Payroll &amp; Compliance</span>
+              </span>
+            </span>
+            <span class="sol-card__chev-wrap"><svg class="sol-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Mobile nav -->
+      <div class="nav-mobile-wrap">
+        <nav class="nav-mobile" aria-label="Primary">
+          <a href="#" class="brand" aria-label="Paybooks home">
+            <img src="Pricing-page-assets/Web-paybooks%20-topnav-Logo.svg" width="32" height="32" alt="">
+            <span class="brand-text">
+              <span class="brand-name">paybooks</span>
+              <span class="brand-tag">a transperfect company</span>
+            </span>
+          </a>
+          <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+            <span></span><span></span><span></span>
+          </button>
+        </nav>
+        <div class="mobile-menu" id="mobileMenu">
+          <a href="#">Payroll Software</a>
+          <a href="#">Managed Payroll</a>
+          <a href="#">Employer of Record</a>
+          <a href="#">Pricings</a>
+          <a href="#">Resources</a>
+          <a href="#">About Us</a>
+          <a href="#">Login</a>
+          <a href="#" class="btn-outline-light">Outsourced Payroll</a>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-ellipse" aria-hidden="true"></div>
+    <p class="eyebrow">Payroll Pricing</p>
+    <h1>Payroll &amp; Compliance, managed exactly how your organisation needs it</h1>
+    <p>Self-managed, fully outsourced, or employer of record — you choose the model, not just the plan.</p>
+    <a href="#" class="btn btn-lg btn-solid-orange" data-open-contact-modal>Talk to an Expert</a>
+  </section>
+
+  <!-- ================= FEATURE COMPARISON TABLE ================= -->
+  <section class="table-section">
+    <div class="table-scroll">
+      <div class="cmp-desktop">
+        <!-- Pricing header: sticky CSS grid, separate from the table (ported from index.legacy.html) -->
+        <div class="price-grid" id="priceGrid"></div>
+        <!-- Feature table: category groups collapse independently -->
+        <table class="cmp-table" id="cmpTable">
+          <colgroup>
+            <col class="col-feature">
+            <col><col><col><col>
+          </colgroup>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile: single-column plan switcher instead of the desktop comparison grid -->
+    <div class="mobile-plan-table" id="mobilePlanTable">
+      <div class="mpt-header">
+        <span class="mpt-features-label">Features</span>
+        <div class="mpt-select-wrap">
+          <button type="button" class="mpt-select" id="mptPlanTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <span id="mptPlanValue">Xplore</span>
+          </button>
+          <span class="mpt-chevron" aria-hidden="true"></span>
+          <ul class="cf-dropdown-panel" id="mptPlanPanel" role="listbox" tabindex="-1" aria-label="Select a plan"></ul>
+        </div>
+        <a href="#" class="btn btn-lg btn-solid-orange mpt-cta" id="mptCta"></a>
+      </div>
+      <div class="mpt-table" id="mptTable"></div>
+    </div>
+  </section>
+
+  <!-- ================= EOR CARD (Global Hiring, Fully Managed) ================= -->
+  <section class="eor-section">
+    <div class="hiring-panel" id="eor-card">
+      <div class="hiring-left">
+        <div class="hiring-copy">
+          <span class="hiring-tag">Employer of Record (EOR)</span>
+          <h2>Global Hiring, Fully Managed</h2>
+          <p>Hire talent anywhere, without a local entity. Our Employer of Record service handles compliant employment on your behalf.</p>
+        </div>
+        <a href="#" class="btn btn-lg btn-solid-orange" data-open-contact-modal>Talk to an Expert</a>
+      </div>
+      <div class="hiring-right">
+        <div class="hiring-item"><div class="hiring-icon"><img src="Pricing-page-assets/EOR%20Card%20icons/shield-check.svg" width="24" height="24" alt=""></div><p>Full legal and compliant employment across 43+ countries</p></div>
+        <div class="hiring-item"><div class="hiring-icon"><img src="Pricing-page-assets/EOR%20Card%20icons/scroll-text.svg" width="24" height="24" alt=""></div><p>Fully managed payroll, statutory filings and tax compliance</p></div>
+        <div class="hiring-item"><div class="hiring-icon"><img src="Pricing-page-assets/EOR%20Card%20icons/landmark.svg" width="24" height="24" alt=""></div><p>Direct salary payments in local currency, compliant with local law</p></div>
+        <div class="hiring-item"><div class="hiring-icon"><img src="Pricing-page-assets/EOR%20Card%20icons/user-round.svg" width="24" height="24" alt=""></div><p>Self-service access to payslips, documents and declarations</p></div>
+        <div class="hiring-item"><div class="hiring-icon"><img src="Pricing-page-assets/EOR%20Card%20icons/calendar.svg" width="24" height="24" alt=""></div><p>Core HR, leave and attendance management included</p></div>
+        <div class="hiring-item"><div class="hiring-icon"><img src="Pricing-page-assets/EOR%20Card%20icons/headset.svg" width="24" height="24" alt=""></div><p>One contract. One point of contact. Zero entity setup.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SOCIAL PROOF ================= -->
+  <section class="social-proof" id="social-proof">
+    <p class="title">Trusted by growing organisation across india</p>
+    <div class="logos-row">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/Logo%20container.png" alt="BBI">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/Logo%20container-1.png" alt="BlueRose Technologies">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/Logo%20container-2.png" alt="Kempegowda International Airport">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/Logo%20container-3.png" alt="City Union Bank">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/Logo%20container-4.png" alt="Veeva">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/Logo%20container-5.png" alt="bazaarvoice">
+      <img class="logo-box logo-box--wide" src="Pricing-page-assets/Social-proof-section/Logo%20container-6.png" alt="mindfire">
+      <img class="logo-box" src="Pricing-page-assets/Social-proof-section/altimetrik%201.png" alt="Altimetrik">
+    </div>
+    <div class="social-proof-dots" aria-hidden="true"><span></span><span class="is-active"></span><span></span></div>
+  </section>
+
+  <!-- ================= STATS CARD ================= -->
+  <section class="stats-section">
+    <div class="stats-card" id="stats-card">
+      <div class="stats-left">
+        <div class="stat">
+          <p class="num">3000+</p>
+          <p class="label">Customers Onboarded</p>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <p class="num">$ 1 B+</p>
+          <p class="label">Payments Automated/Annum</p>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <p class="num">1.5 M+</p>
+          <p class="label">Paychecks Processed/Annum</p>
+        </div>
+      </div>
+      <div class="stats-right">
+        <div class="rating-card">
+          <div class="rating-logo"><img src="Pricing-page-assets/Stats%20section/G2.svg" width="32" height="32" alt="G2"></div>
+          <div class="rating-info">
+            <p class="rating-score">4.5/5</p>
+            <div class="rating-stars">
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <span class="star-half"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg></span>
+            </div>
+            <p class="rating-source">G2 Reviews</p>
+          </div>
+        </div>
+        <div class="rating-card">
+          <div class="rating-logo"><img src="Pricing-page-assets/Stats%20section/ms-logo.svg" width="32" height="32" alt="Microsoft"></div>
+          <div class="rating-info">
+            <p class="rating-score">4.7/5</p>
+            <div class="rating-stars">
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg>
+              <span class="star-half"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.8 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#F59E0B"/></svg></span>
+            </div>
+            <p class="rating-source">Microsoft AppSource</p>
+          </div>
+        </div>
+        <div class="badge-card">
+          <img src="Pricing-page-assets/Stats%20section/Best%20Value.svg" width="38" height="44" alt="">
+          <div class="badge-card-text">
+            <p class="badge-card-title">Best Value</p>
+            <span class="badge-card-year">2024</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="faq-section">
+    <div class="faq-container">
+      <div class="faq-header">
+        <h2>Frequently asked questions</h2>
+        <p class="sub">Have any question we didn't answer ? <a href="#">Contact Us?</a></p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">Why isn't pricing listed here ?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">Every organisation comes with different headcount, state-wise compliance requirements and a different level of service. Rather than put a number on the page that won't fit your setup, we'd rather spend 20 minutes understanding it and quote accurately.</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">What's the difference between Payroll Outsourcing and EOR?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">With Payroll Outsourcing, your employees are on your company's rolls and we run the payroll and compliance for you. With EOR, your hire is employed on Paybooks' legal entity, which is the right option when you don't have a registered company in India yet.</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">Can I move from SaaS to Payroll Outsourcing later?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">Yes. Many organisations start by running payroll in-house and shift to outsourcing as the team grows or HR bandwidth gets stretched. The transition is handled by our team.</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">How long does implementation take?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">[Needs input: typical onboarding timeline by solution type]</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">Is there a minimum headcount to get started?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">[Needs input: minimum headcount floor and any qualifying criteria]</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">Do you cover compliance across all Indian states?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">[Needs input: confirm PT and LWF coverage breadth by state]</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div class="faq-item" role="button" tabindex="0" aria-expanded="false">
+          <div class="faq-item-body">
+            <span class="faq-item-question">What integrations does Paybooks support?</span>
+            <div class="faq-item-answer-wrap"><p class="faq-item-answer">Paybooks connects with biometric and access control devices, HRMS and HCM platforms, and ERP systems. If you're running a specific tool, ask us on the call and we'll confirm compatibility.</p></div>
+          </div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="Pricing-page-assets/Footer-logo.svg" width="120" height="42" alt="Paybooks">
+        <p>Simplifying payroll for 3,000+ business across india a transperfect company</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Solutions</h4>
+          <ul>
+            <li><a href="#">Payroll Software</a></li>
+            <li><a href="#">Managed Payroll</a></li>
+            <li><a href="#">Employer of Record</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Compliance Guide</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>About Us</h4>
+          <ul>
+            <li><a href="#">Our Story</a></li>
+            <li><a href="#">Partners</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="footer-contact-row"><svg class="footer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1.1l-2.2 2.1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>91+ 80471 07171</span></div>
+          <div class="footer-contact-row"><svg class="footer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.5 6.5l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>info@paybooks.in</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="certifications-row">
+      <div class="cert-item"><img class="cert-logo" src="Pricing-page-assets/Footer%20section/Certification-2.png" alt="ISO 27001"><p>ISO 27001 Compliant</p></div>
+      <div class="cert-item"><img class="cert-logo" src="Pricing-page-assets/Footer%20section/Certification-3.png" alt="GDPR"><p>GDPR Compliant</p></div>
+      <div class="cert-item"><img class="cert-logo" src="Pricing-page-assets/Footer%20section/Certification-1.png" alt="SOC Type 2"><p>SOC Type 2 Certified</p></div>
+    </div>
+
+    <div class="copyright-row">
+      <p>Copyright © 2025 Paybooks</p>
+      <div class="links">
+        <span>Privacy Policy</span>
+        <span>Terms of Service.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= CONTACT MODAL ("Talk to an Expert") ================= -->
+  <div class="modal-backdrop" id="contactModalBackdrop">
+    <div class="contact-modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+      <button type="button" class="contact-modal-close" id="contactModalClose" aria-label="Close">&times;</button>
+
+      <div class="contact-modal-main">
+        <h2 id="contactModalTitle">Talk to an Expert</h2>
+
+        <form class="contact-form-fields" id="contactForm" novalidate>
+          <div class="cf-field" id="cfHelpField">
+            <div class="cf-input-wrap">
+              <button type="button" class="cf-select cf-dropdown-trigger" id="cfHelpTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <span id="cfHelpValue">Select an option</span>
+              </button>
+              <label class="cf-label" for="cfHelpTrigger">How can we help you?</label>
+              <span class="cf-chevron" aria-hidden="true"></span>
+              <ul class="cf-dropdown-panel" id="cfHelpPanel" role="listbox" tabindex="-1" aria-label="How can we help you?">
+                <li class="cf-dropdown-item" role="option" aria-selected="false" data-value="Payroll Software">Payroll Software</li>
+                <li class="cf-dropdown-item" role="option" aria-selected="false" data-value="Payroll Outsourcing Service">Payroll Outsourcing Service</li>
+                <li class="cf-dropdown-item" role="option" aria-selected="false" data-value="Employer of Record">Employer of Record</li>
+              </ul>
+            </div>
+            <input type="hidden" id="cfHelp" name="help">
+          </div>
+
+          <div class="cf-field" id="cfNameField">
+            <div class="cf-input-wrap">
+              <input class="cf-input" type="text" id="cfName" name="name" placeholder="Enter your full name" autocomplete="name" required>
+              <label class="cf-label" for="cfName">Full name</label>
+            </div>
+            <span class="cf-error-text">Alphabets only</span>
+          </div>
+
+          <div class="cf-field" id="cfCompanyField">
+            <div class="cf-input-wrap">
+              <input class="cf-input" type="text" id="cfCompany" name="company" placeholder="Enter your company name" autocomplete="organization" required>
+              <label class="cf-label" for="cfCompany">Company name</label>
+            </div>
+            <span class="cf-error-text">Company name is required</span>
+          </div>
+
+          <div class="cf-field" id="cfEmailField">
+            <div class="cf-input-wrap">
+              <input class="cf-input" type="email" id="cfEmail" name="email" placeholder="you@company.com" autocomplete="email" required>
+              <label class="cf-label" for="cfEmail">Office Email</label>
+            </div>
+            <span class="cf-error-text" id="cfEmailError">Invalid Email ID</span>
+          </div>
+
+          <div class="cf-field cf-field-muted" id="cfPhoneField">
+            <div class="cf-input-wrap">
+              <div class="cf-phone">
+                <select class="cf-phone-code" id="cfPhoneCode" name="phoneCode" aria-label="Country code">
+                  <option value="+91" selected>91+</option>
+                  <option value="+1">1+</option>
+                  <option value="+44">44+</option>
+                  <option value="+971">971+</option>
+                </select>
+                <input class="cf-phone-number" type="tel" id="cfPhoneNumber" name="phone" placeholder="Phone number" autocomplete="tel-national" required>
+              </div>
+              <label class="cf-label" for="cfPhoneNumber">Phone number</label>
+            </div>
+            <span class="cf-error-text">Enter a valid phone number</span>
+          </div>
+
+          <div class="cf-field cf-field-muted">
+            <div class="cf-input-wrap">
+              <input class="cf-input" type="text" id="cfTitle" name="title" placeholder="Job Title / Designation (Optional)" aria-label="Job title or designation (optional)">
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="contact-modal-footer">
+        <button type="submit" form="contactForm" class="cf-submit" id="cfSubmitBtn">Submit</button>
+        <p class="cf-disclaimer">By submitting your information, you agree to Paybook's <b>Terms of Service</b> and <b>Privacy Policy</b>. You can opt out anytime.</p>
+      </div>
+
+      <div class="contact-modal-success">
+        <div class="contact-modal-success-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 10.5L8 14.5L16 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 id="contactSuccessHeading">Thanks!</h3>
+        <p>A payroll expert will reach out to you shortly.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ---- Feature comparison data: [category, [ [featureName, [xplore,xpand,xcelerate,outsourcing] ] ] ]
+// status values: 1 = yes, 0 = no, "addon" = Add On
+const DATA = [
+  ["Payroll", [
+    ["Payroll Processing", [1,1,1,1]],
+    ["Leave Management", [1,1,1,1]],
+    ["Compensatory Off Management", [1,1,1,1]],
+    ["Salary Increment", [1,1,1,1]],
+    ["Bank Statement", [1,1,1,1]],
+    ["Payroll MIS Reports", [1,1,1,1]],
+    ["Expense Management", [0,1,1,1]],
+    ["Loans & Advances", [0,1,1,1]],
+    ["Direct Salary Payment Integration", [0,1,1,1]],
+    ["Flexi Benefit Plan", [0,"addon",1,1]],
+    ["Two-Level Payroll Review", [0,0,0,1]],
+    ["Monthly Sign-offs", [0,0,0,1]],
+    ["Parallel Payroll Run", [0,0,0,1]],
+    ["Money Movement", [0,0,0,1]],
+  ]],
+  ["Compliance", [
+    ["Provident Fund Reports", [1,1,1,1]],
+    ["Employee State Insurance Reports", [1,1,1,1]],
+    ["Professional Tax Reports", [1,1,1,1]],
+    ["Labor Welfare Fund Reports", [1,1,1,1]],
+    ["Form 138 (Form 24Q) Reports", [1,1,1,1]],
+    ["Form 130 (Form 16) Reports", [1,1,1,1]],
+    ["National Pension Scheme Reports", [1,1,1,1]],
+    ["Compliance Filings (PT, PF, ESI, TDS e.t.c)", [0,0,0,1]],
+    ["Labor Compliance Management (Factories Act etc.)", [0,0,0,"addon"]],
+    ["Labor Compliance Audit", [0,0,0,1]],
+    ["Compliance Payments", [0,0,0,1]],
+    ["Income Tax Proof Verification", [0,0,0,"addon"]],
+  ]],
+  ["Core HR", [
+    ["Employee Info Management", [1,1,1,1]],
+    ["Forms & Letters", [1,1,1,1]],
+    ["F&F Settlement", [1,1,1,1]],
+    ["Attendance Management (Manual)", [1,1,1,1]],
+    ["Document Management", [0,1,1,1]],
+    ["Shift Management", [0,"addon",1,1]],
+    ["Advanced Expense Management", [0,"addon","addon",1]],
+    ["Single Sign On", [0,0,1,1]],
+    ["Dedicated Account Manager / SPOC", [0,0,0,1]],
+    ["Single Point of Contact for Every Payroll Cycle", [0,0,0,1]],
+    ["Attendance Regularization", [0,0,0,1]],
+    ["Employee Onboarding", [0,0,0,1]],
+    ["Exit Management", [0,0,0,1]],
+  ]],
+  ["Web-Based Attendance", [
+    ["Geo-tagging", [0,"addon","addon",1]],
+    ["IP Whitelisting", [0,"addon","addon",1]],
+    ["Geo-fencing", [0,"addon","addon",1]],
+    ["Selfie Attendance", [0,"addon","addon",1]],
+  ]],
+  ["Employee Self-Service (ESS)", [
+    ["Auto Payslip Distribution", [1,1,1,1]],
+    ["Salary Details & YTD", [1,1,1,1]],
+    ["Leave Management", [1,1,1,1]],
+    ["Investment Declaration", [1,1,1,1]],
+    ["Review & Approval", [1,1,1,1]],
+    ["Reports", [1,1,1,1]],
+    ["Holiday List", [1,1,1,1]],
+    ["Document Management", [1,1,1,1]],
+    ["Holiday & Celebrations", [1,1,1,1]],
+    ["Team Management", [1,1,1,1]],
+    ["Employee Helpdesk", [0,1,1,1]],
+    ["Multi Factor Integration", [0,0,0,1]],
+  ]],
+  ["Integrations", [
+    ["Biometric / Access Control Integrations", [0,1,1,1]],
+    ["HRMS/HCM Integration", [0,"addon","addon","addon"]],
+    ["ERP Integration", [0,0,"addon","addon"]],
+  ]],
+];
+
+// ---- Plan header content (same 4 plans/CTAs as before, now rendered into the sticky price-grid) ----
+const PLAN_META = [
+  { name: "Xplore", cta: "Start Free Trial", solid: false },
+  { name: "Xpand", cta: "Start Free Trial", solid: false },
+  { name: "Xcelerate", cta: "Start Free Trial", solid: false },
+  { name: "Outsourcing Services", cta: "Talk to an Expert", solid: true },
+];
+const SIGNUP_URL = "https://apps.paybooks.in/signupfreetrail.aspx?_ga=2.195542826.747841506.1737222170-1543809589.1737117525&_gl=1*t9l7f1*_gcl_au*MTUyODAwNDMwMC4xNzc4MDQzMDcx";
+
+// Returns the href/target/rel/data-attr markup fragment for a plan's CTA —
+// "Start Free Trial" opens the signup flow in a new tab, "Talk to an Expert" opens the modal.
+function ctaAttrs(cta){
+  return cta === 'Talk to an Expert'
+    ? ` href="#" data-open-contact-modal`
+    : ` href="${SIGNUP_URL}" target="_blank" rel="noopener noreferrer"`;
+}
+
+function renderPriceGrid(){
+  const grid = document.getElementById('priceGrid');
+  let html = '<div class="price-cell price-cell--label"><span>Features</span></div>';
+  PLAN_META.forEach((p, i) => {
+    const isOut = i === 3;
+    html += `<div class="price-cell${isOut ? ' price-cell--outsourcing' : ''}">`
+      + '<div class="plan-card">'
+      + `<span class="plan-name${isOut ? ' plan-name--long' : ''}">${p.name}</span>`
+      + `<a class="btn-cta-sm ${p.solid ? 'btn-cta-sm-solid' : 'btn-cta-sm-outline'}"${ctaAttrs(p.cta)}>${p.cta}</a>`
+      + '</div></div>';
+  });
+  grid.innerHTML = html;
+}
+
+function statusMark(val){
+  if(val === 1) return '<img class="status-icon" src="Pricing-page-assets/Comparison%20table%20section/Check.svg" width="24" height="24" alt="Included">';
+  if(val === 0) return '<img class="status-icon" src="Pricing-page-assets/Comparison%20table%20section/Cross-check.svg" width="24" height="24" alt="Not included">';
+  return '<img class="status-addon-icon" src="Pricing-page-assets/Comparison%20table%20section/Add-on.svg" alt="Add On">';
+}
+
+// chevron icon for the collapsible category header (ported from index.legacy.html)
+const CMP_CHEV = '<svg class="cmp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function renderTable(){
+  const table = document.getElementById('cmpTable');
+  let html = '';
+  // each category is its own <tbody> so it can collapse independently
+  DATA.forEach(([category, rows]) => {
+    html += '<tbody class="cmp-group">'
+      + `<tr class="cmp-cat"><td>${category}</td><td></td><td></td><td></td><td class="cmp-col-rec">${CMP_CHEV}</td></tr>`;
+    rows.forEach(([name, statuses]) => {
+      html += `<tr class="cmp-row"><td>${name}</td>`
+        + statuses.map((s, i) => `<td class="cell-val${i === 3 ? ' cmp-col-rec' : ''}">${statusMark(s)}</td>`).join('')
+        + '</tr>';
+    });
+    html += '</tbody>';
+  });
+  table.querySelectorAll('tbody').forEach(t => t.remove());
+  table.insertAdjacentHTML('beforeend', html);
+  // expand/collapse each category on header click (default expanded)
+  table.querySelectorAll('.cmp-cat').forEach(row => {
+    const group = row.closest('.cmp-group');
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-expanded', 'true');
+    row.addEventListener('click', () => {
+      const open = !group.classList.toggle('collapsed');
+      row.setAttribute('aria-expanded', open);
+    });
+  });
+}
+
+renderPriceGrid();
+renderTable();
+
+// ---- Mobile plan table: same DATA/PLAN_META, single plan column switched via a <select> ----
+function mobileStatusMark(val){
+  if(val === 1) return '<img class="status-icon" src="Pricing-page-assets/Comparison%20table%20section/Check.svg" width="24" height="24" alt="Included">';
+  if(val === 0) return '<img class="status-icon" src="Pricing-page-assets/Comparison%20table%20section/Cross-check.svg" width="24" height="24" alt="Not included">';
+  return '<img class="status-addon-icon" src="Pricing-page-assets/Comparison%20table%20section/Add-on.svg" alt="Add On">';
+}
+
+const mptPlanTrigger = document.getElementById('mptPlanTrigger');
+const mptPlanValue = document.getElementById('mptPlanValue');
+const mptPlanPanel = document.getElementById('mptPlanPanel');
+const mptCta = document.getElementById('mptCta');
+const mptTable = document.getElementById('mptTable');
+
+function renderMobilePlanTable(planIndex){
+  const plan = PLAN_META[planIndex];
+
+  mptTable.classList.toggle('is-recommended', plan.name === 'Outsourcing Services');
+
+  mptCta.textContent = plan.cta;
+  if(plan.cta === 'Talk to an Expert'){
+    mptCta.href = '#';
+    mptCta.removeAttribute('target');
+    mptCta.removeAttribute('rel');
+    mptCta.setAttribute('data-open-contact-modal', '');
+  } else {
+    mptCta.href = SIGNUP_URL;
+    mptCta.target = '_blank';
+    mptCta.rel = 'noopener noreferrer';
+    mptCta.removeAttribute('data-open-contact-modal');
+  }
+
+  let html = '';
+  DATA.forEach(([category, rows]) => {
+    html += '<div class="mpt-group">'
+      + `<div class="mpt-cat" role="button" aria-expanded="true"><span class="mpt-cat-name">${category}</span><span class="mpt-chevron" aria-hidden="true"></span></div>`;
+    rows.forEach(([name, statuses]) => {
+      html += `<div class="mpt-row"><span class="mpt-row-name">${name}</span>${mobileStatusMark(statuses[planIndex])}</div>`;
+    });
+    html += '</div>';
+  });
+  mptTable.innerHTML = html;
+
+  mptTable.querySelectorAll('.mpt-cat').forEach(row => {
+    const group = row.closest('.mpt-group');
+    row.addEventListener('click', () => {
+      const open = !group.classList.toggle('collapsed');
+      row.setAttribute('aria-expanded', String(open));
+    });
+  });
+}
+
+// Plan switcher — same floating-panel dropdown component as "How can we help you?"
+// in the Talk to an Expert form (.cf-dropdown-panel / .cf-dropdown-item), instead
+// of a native <select>.
+mptPlanPanel.innerHTML = PLAN_META.map((p, i) =>
+  `<li class="cf-dropdown-item${i === 0 ? ' is-active' : ''}" role="option" aria-selected="${i === 0}" tabindex="-1" data-value="${i}">${p.name}</li>`
+).join('');
+const mptPlanItems = Array.from(mptPlanPanel.querySelectorAll('.cf-dropdown-item'));
+
+function openPlanDropdown(){
+  mptPlanPanel.classList.add('is-open');
+  mptPlanTrigger.setAttribute('aria-expanded', 'true');
+}
+function closePlanDropdown(){
+  mptPlanPanel.classList.remove('is-open');
+  mptPlanTrigger.setAttribute('aria-expanded', 'false');
+}
+function selectPlanItem(item){
+  mptPlanItems.forEach(i => {
+    i.classList.remove('is-active');
+    i.setAttribute('aria-selected', 'false');
+  });
+  item.classList.add('is-active');
+  item.setAttribute('aria-selected', 'true');
+  mptPlanValue.textContent = item.textContent;
+  closePlanDropdown();
+  mptPlanTrigger.focus();
+  renderMobilePlanTable(Number(item.dataset.value));
+}
+
+mptPlanTrigger.addEventListener('click', () => {
+  mptPlanPanel.classList.contains('is-open') ? closePlanDropdown() : openPlanDropdown();
+});
+mptPlanTrigger.addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    openPlanDropdown();
+    (mptPlanItems.find(i => i.classList.contains('is-active')) || mptPlanItems[0]).focus();
+  }
+});
+mptPlanItems.forEach((item, i) => {
+  item.addEventListener('click', () => selectPlanItem(item));
+  item.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      selectPlanItem(item);
+    } else if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      (mptPlanItems[i + 1] || mptPlanItems[0]).focus();
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      (mptPlanItems[i - 1] || mptPlanItems[mptPlanItems.length - 1]).focus();
+    } else if(e.key === 'Escape'){
+      closePlanDropdown();
+      mptPlanTrigger.focus();
+    }
+  });
+});
+document.addEventListener('click', (e) => {
+  if(mptPlanPanel.classList.contains('is-open') && !mptPlanTrigger.parentElement.contains(e.target)){
+    closePlanDropdown();
+  }
+});
+
+renderMobilePlanTable(0);
+
+// Logo carousel (mobile) — dots track actual scroll position instead of sitting static
+const logosRow = document.querySelector('.logos-row');
+const logoDots = document.querySelectorAll('.social-proof-dots span');
+if(logosRow && logoDots.length){
+  const updateLogoDots = () => {
+    const maxScroll = logosRow.scrollWidth - logosRow.clientWidth;
+    const progress = maxScroll > 0 ? logosRow.scrollLeft / maxScroll : 0;
+    const activeIndex = Math.min(logoDots.length - 1, Math.round(progress * (logoDots.length - 1)));
+    logoDots.forEach((dot, i) => dot.classList.toggle('is-active', i === activeIndex));
+  };
+  logosRow.addEventListener('scroll', updateLogoDots, {passive: true});
+  updateLogoDots();
+}
+
+// FAQ accordion — smart-animate expand/collapse (grid-row + icon morph), single item open at a time
+const faqItems = document.querySelectorAll('.faq-item');
+faqItems.forEach(item => {
+  const toggle = () => {
+    const isOpen = item.classList.contains('is-open');
+    faqItems.forEach(other => {
+      other.classList.remove('is-open');
+      other.setAttribute('aria-expanded', 'false');
+    });
+    if(!isOpen){
+      item.classList.add('is-open');
+      item.setAttribute('aria-expanded', 'true');
+    }
+  };
+  item.addEventListener('click', toggle);
+  item.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      toggle();
+    }
+  });
+});
+
+// Nav (ported from index.legacy.html) — Solutions mega-dropdown, open on hover/focus
+// of Solutions, close on leaving the shell
+const navShell = document.getElementById('navShell');
+const solBtn = document.getElementById('solutionsBtn');
+if(navShell && solBtn){
+  const openMenu = () => { navShell.classList.add('nav-open'); solBtn.setAttribute('aria-expanded', 'true'); };
+  const closeMenu = () => { navShell.classList.remove('nav-open'); solBtn.setAttribute('aria-expanded', 'false'); };
+  solBtn.addEventListener('mouseenter', openMenu);
+  navShell.addEventListener('mouseleave', closeMenu);
+  // Close when hovering a sibling nav item (dropdown is Solutions-only)
+  navShell.querySelectorAll('.nav-menu .nav-item:not(.nav-item--solutions), .nav-right a').forEach(el => {
+    el.addEventListener('mouseenter', closeMenu);
+  });
+  // Keyboard / click + touch support
+  solBtn.addEventListener('click', e => { e.preventDefault(); navShell.classList.contains('nav-open') ? closeMenu() : openMenu(); });
+  solBtn.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+}
+
+// Mobile hamburger menu
+const ham = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+if(ham && mobileMenu){
+  ham.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    ham.classList.toggle('open', open);
+    ham.setAttribute('aria-expanded', open);
+    ham.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    ham.classList.remove('open');
+    ham.setAttribute('aria-expanded', 'false');
+  }));
+}
+
+// Toggle a soft shadow on the sticky pricing header once it becomes pinned
+// (ported from index.legacy.html: sticky top:-1px + IntersectionObserver threshold:[1])
+const priceGridEl = document.getElementById('priceGrid');
+if('IntersectionObserver' in window && priceGridEl){
+  new IntersectionObserver(
+    ([e]) => priceGridEl.classList.toggle('is-stuck', e.intersectionRatio < 1),
+    {threshold:[1]}
+  ).observe(priceGridEl);
+}
+
+// Same treatment for the mobile plan-switcher header (sticky top:0)
+const mptHeaderEl = document.querySelector('.mpt-header');
+if('IntersectionObserver' in window && mptHeaderEl){
+  new IntersectionObserver(
+    ([e]) => mptHeaderEl.classList.toggle('is-stuck', e.intersectionRatio < 1),
+    {threshold:[1]}
+  ).observe(mptHeaderEl);
+}
+
+// --- Nav dock-on-scroll ---------------------------------------------------------
+// The nav is fixed and pinned to the TOP while scrolling. Once the feature-comparison
+// chart (.table-section) is reached, the nav slides down and docks to the BOTTOM of the
+// viewport, and stays docked through the rest of the page (including the footer).
+// Applies at every breakpoint — mobile, tablet and desktop.
+(function(){
+  const header = document.querySelector('.site-header');
+  const table  = document.querySelector('.table-section');
+  if(!header || !table) return;
+  const deskPill = document.querySelector('.nav-desktop');
+  const mobPill  = document.querySelector('.nav-mobile');
+  let ticking = false;
+
+  function update(){
+    ticking = false;
+    // Measure whichever nav pill is actually visible (mobile vs desktop) rather than the
+    // whole header, so an open menu doesn't inflate the trigger point.
+    const pill = (mobPill && mobPill.offsetParent !== null) ? mobPill : deskPill;
+    const pillH = pill ? pill.offsetHeight : 58;
+    // Flip point: a hair below the nav's resting bottom edge, so the nav has cleared
+    // the top before the table's own sticky pricing header pins up there.
+    const trigger = 24 + pillH + 8;
+    const reached = table.getBoundingClientRect().top <= trigger;
+    header.classList.toggle('is-bottom', reached);
+  }
+  function onScroll(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
+// Contact modal ("Talk to an Expert") — opened via any [data-open-contact-modal] trigger,
+// including the CTA rendered dynamically inside the price grid, hence the delegated listener.
+const contactBackdrop = document.getElementById('contactModalBackdrop');
+const contactModal = document.getElementById('contactModal');
+const contactForm = document.getElementById('contactForm');
+const cfNameField = document.getElementById('cfNameField');
+const cfName = document.getElementById('cfName');
+const cfCompanyField = document.getElementById('cfCompanyField');
+const cfCompany = document.getElementById('cfCompany');
+const cfEmailField = document.getElementById('cfEmailField');
+const cfEmail = document.getElementById('cfEmail');
+const cfEmailError = document.getElementById('cfEmailError');
+const cfPhoneField = document.getElementById('cfPhoneField');
+const cfPhoneNumber = document.getElementById('cfPhoneNumber');
+const cfTitle = document.getElementById('cfTitle');
+const contactSuccessHeading = document.getElementById('contactSuccessHeading');
+const cfSubmitBtn = document.getElementById('cfSubmitBtn');
+
+// Common free/personal inbox providers — Office Email must be a work domain
+const FREE_EMAIL_DOMAINS = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.in','ymail.com','rocketmail.com','hotmail.com','outlook.com','live.com','msn.com','aol.com','icloud.com','me.com','mac.com','protonmail.com','proton.me','gmx.com','mail.com','yandex.com','rediffmail.com'];
+
+function emailFormatOk(v){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+}
+function emailIsOfficial(v){
+  const domain = v.trim().split('@')[1];
+  return !!domain && !FREE_EMAIL_DOMAINS.includes(domain.toLowerCase());
+}
+
+// Alphabets only (plus spaces/hyphen/apostrophe for names like "Anne-Marie" or "O'Brien")
+cfName.addEventListener('input', () => {
+  cfName.value = cfName.value.replace(/[^A-Za-z\s'-]/g, '');
+  cfNameField.classList.remove('has-error');
+});
+cfCompany.addEventListener('input', () => cfCompanyField.classList.remove('has-error'));
+// Digits only for the phone number itself — the country-code select covers the required prefix
+cfPhoneNumber.addEventListener('input', () => {
+  cfPhoneNumber.value = cfPhoneNumber.value.replace(/[^\d]/g, '');
+  cfPhoneField.classList.remove('has-error');
+});
+// Alphanumeric only, optional field
+cfTitle.addEventListener('input', () => {
+  cfTitle.value = cfTitle.value.replace(/[^A-Za-z0-9\s]/g, '');
+});
+
+// "How can we help you?" — custom dropdown (native <select> can't be styled to match the Figma panel)
+const cfHelpField = document.getElementById('cfHelpField');
+const cfHelpTrigger = document.getElementById('cfHelpTrigger');
+const cfHelpValue = document.getElementById('cfHelpValue');
+const cfHelpPanel = document.getElementById('cfHelpPanel');
+const cfHelp = document.getElementById('cfHelp');
+const cfHelpItems = Array.from(cfHelpPanel.querySelectorAll('.cf-dropdown-item'));
+
+function openHelpDropdown(){
+  cfHelpPanel.classList.add('is-open');
+  cfHelpTrigger.setAttribute('aria-expanded', 'true');
+  cfHelpField.classList.add('has-open-menu');
+}
+function closeHelpDropdown(){
+  cfHelpPanel.classList.remove('is-open');
+  cfHelpTrigger.setAttribute('aria-expanded', 'false');
+  cfHelpField.classList.remove('has-open-menu');
+}
+function selectHelpItem(item){
+  cfHelpItems.forEach(i => {
+    i.classList.remove('is-active');
+    i.setAttribute('aria-selected', 'false');
+  });
+  item.classList.add('is-active');
+  item.setAttribute('aria-selected', 'true');
+  cfHelp.value = item.dataset.value;
+  cfHelpValue.textContent = item.textContent;
+  cfHelpField.classList.add('has-value');
+  cfHelpField.classList.remove('has-error');
+  closeHelpDropdown();
+  cfHelpTrigger.focus();
+}
+
+cfHelpTrigger.addEventListener('click', () => {
+  cfHelpPanel.classList.contains('is-open') ? closeHelpDropdown() : openHelpDropdown();
+});
+cfHelpTrigger.addEventListener('keydown', (e) => {
+  if(e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    openHelpDropdown();
+    (cfHelpItems.find(i => i.classList.contains('is-active')) || cfHelpItems[0]).focus();
+  }
+});
+cfHelpItems.forEach((item, i) => {
+  item.setAttribute('tabindex', '-1');
+  item.addEventListener('click', () => selectHelpItem(item));
+  item.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      selectHelpItem(item);
+    } else if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      (cfHelpItems[i + 1] || cfHelpItems[0]).focus();
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      (cfHelpItems[i - 1] || cfHelpItems[cfHelpItems.length - 1]).focus();
+    } else if(e.key === 'Escape'){
+      closeHelpDropdown();
+      cfHelpTrigger.focus();
+    }
+  });
+});
+document.addEventListener('click', (e) => {
+  if(cfHelpPanel.classList.contains('is-open') && !cfHelpField.contains(e.target)){
+    closeHelpDropdown();
+  }
+});
+
+function openContactModal(){
+  contactModal.classList.remove('is-submitted');
+  contactForm.reset();
+  [cfNameField, cfCompanyField, cfEmailField, cfPhoneField].forEach(f => f.classList.remove('has-error'));
+  cfHelp.value = '';
+  cfHelpValue.textContent = 'Select an option';
+  cfHelpField.classList.remove('has-value');
+  cfHelpItems.forEach(i => { i.classList.remove('is-active'); i.setAttribute('aria-selected', 'false'); });
+  closeHelpDropdown();
+  contactBackdrop.classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+  cfHelpTrigger.focus();
+}
+function closeContactModal(){
+  contactBackdrop.classList.remove('is-open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-open-contact-modal]');
+  if(trigger){
+    e.preventDefault();
+    openContactModal();
+  }
+});
+document.getElementById('contactModalClose').addEventListener('click', closeContactModal);
+contactBackdrop.addEventListener('click', (e) => {
+  if(e.target === contactBackdrop) closeContactModal();
+});
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Escape' || !contactBackdrop.classList.contains('is-open')) return;
+  if(cfHelpPanel.classList.contains('is-open')){
+    closeHelpDropdown();
+    cfHelpTrigger.focus();
+  } else {
+    closeContactModal();
+  }
+});
+
+cfEmail.addEventListener('input', () => cfEmailField.classList.remove('has-error'));
+
+contactForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  // "How can we help you?" is optional — no validation needed.
+  const nameOk = /^[A-Za-z\s'-]+$/.test(cfName.value.trim());
+  cfNameField.classList.toggle('has-error', !nameOk);
+
+  const companyOk = cfCompany.value.trim().length > 0;
+  cfCompanyField.classList.toggle('has-error', !companyOk);
+
+  const digits = cfPhoneNumber.value.replace(/\D/g, '');
+  const phoneOk = digits.length >= 7 && digits.length <= 15;
+  cfPhoneField.classList.toggle('has-error', !phoneOk);
+
+  const emailFormatValid = emailFormatOk(cfEmail.value);
+  const emailOfficial = emailFormatValid && emailIsOfficial(cfEmail.value);
+  const emailOk = emailFormatValid && emailOfficial;
+  cfEmailError.textContent = !emailFormatValid ? 'Invalid Email ID' : 'Please use your official work email (no Gmail, Yahoo, Hotmail, etc.)';
+  cfEmailField.classList.toggle('has-error', !emailOk);
+
+  if(!nameOk || !companyOk || !phoneOk || !emailOk){
+    if(!nameOk) cfName.focus();
+    else if(!companyOk) cfCompany.focus();
+    else if(!phoneOk) cfPhoneNumber.focus();
+    else cfEmail.focus();
+    return;
+  }
+
+  // Same submit -> success-popup behavior as the "Get Anniversary Offer" form in
+  // paybooks-15.html: disable the button with a brief "Submitting…" state, then
+  // show the success popup, then auto-dismiss the whole modal after 3s.
+  const firstName = cfName.value.trim().split(/\s+/)[0] || 'there';
+  const submitLabel = cfSubmitBtn.textContent;
+  cfSubmitBtn.disabled = true;
+  cfSubmitBtn.textContent = 'Submitting…';
+
+  setTimeout(() => {
+    cfSubmitBtn.disabled = false;
+    cfSubmitBtn.textContent = submitLabel;
+    contactSuccessHeading.textContent = `Thanks, ${firstName}!`;
+    contactModal.classList.add('is-submitted');
+
+    setTimeout(() => {
+      closeContactModal();
+    }, 3000);
+  }, 1200);
+});
+</script>
+</body>
+</html>
